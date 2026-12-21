@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hundred Mile Society — Different starting lines. One society.</title>
+<meta name="description" content="Demo concept for Hundred Mile Society, Mumbai's beginner-friendly running community. Miles 21–30, Malad. Next run 23 December.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;0,900;1,600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demo-bar">Demo concept — not the official website</div>
+<header class="nav" id="top">
+  <a class="brand" href="#top"><img data-asset="logo" alt="Hundred Mile Society logo"><span>Hundred Mile<br>Society</span></a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#chapters">Chapters</a><a href="#finder">First run</a><a href="#gallery">Gallery</a><a href="#founder">Founder</a><a href="#faq">FAQ</a>
+  </nav>
+  <a class="btn btn-lime nav-cta" href="https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI" target="_blank" rel="noopener">Join the community</a>
+  <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-label="Open menu">☰</button>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-copy">
+    <p class="kicker reveal">Malad → Dahisar · Miles 21–30 · Malad</p>
+    <h1><span class="line">Different</span> <span class="line">starting lines.</span> <span class="line accent">One society.</span></h1>
+    <p class="lede reveal">Walkers, beginners, joggers, marathoners — same road, same coffee after. Your first mile counts as much as anyone's hundredth.</p>
+    <div class="hero-actions reveal">
+      <a class="btn btn-lime" href="https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI" target="_blank" rel="noopener">Join on WhatsApp</a>
+      <a class="btn btn-ghost" href="#next-run">Next run · 23 December</a>
+    </div>
+    <ul class="hero-proof reveal">
+      <li><strong>3K / 5K / 10K</strong><span>options on community runs</span></li>
+      <li><strong>No pace pressure</strong><span>walk it if that's your day</span></li>
+      <li><strong>Come alone</strong><span>most people do</span></li>
+    </ul>
+  </div>
+  <figure class="hero-photo reveal">
+    <img data-asset="hero" alt="Hundred Mile Society members together after a community run in Mumbai">
+    <figcaption>Strangers today. Running buddies tomorrow.</figcaption>
+  </figure>
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack">
+    <span>Run</span><span>Connect</span><span>Grow</span><span>Mile 21</span><span>Mile 22</span><span>Mile 23</span><span>Malad</span><span>No one left behind</span>
+  </div></div>
+</section>
+
+<!-- PHILOSOPHY -->
+<section class="section philosophy" id="philosophy">
+  <p class="kicker reveal">The philosophy</p>
+  <h2 class="reveal">Everyone starts somewhere.</h2>
+  <div class="phil-grid">
+    <div class="phil-text reveal">
+      <p>Some walk. Some jog. Some chase personal records. Some are training for their first 5K. HMS brings everyone together, regardless of pace or experience.</p>
+      <p>You don't need to be an experienced runner, own expensive equipment, or hold a particular pace to belong here.</p>
+      <ol class="rules">
+        <li><span>01</span><div><strong>No pace pressure</strong><p>Move at your own pace.</p></div></li>
+        <li><span>02</span><div><strong>No experience required</strong><p>Your first run is as important as your hundredth.</p></div></li>
+        <li><span>03</span><div><strong>No one left behind</strong><p>Come for the run. Stay for the people.</p></div></li>
+      </ol>
+    </div>
+    <figure class="phil-photo reveal"><img data-asset="society" alt="The society gathered with the Hundred Mile Society flag"><figcaption>The flag comes out. So does everybody.</figcaption></figure>
+  </div>
+  <div class="stats reveal">
+    <div><strong data-count="100">0</strong><span>miles — the society's namesake goal</span></div>
+    <div><strong data-count="30">0</strong><span>miles into the chapter journey</span></div>
+    <div><strong data-count="35">0</strong><span>kg — our founder's transformation</span></div>
+    <div><strong>2027</strong><span>November — Karun's 100-mile ambition</span></div>
+  </div>
+</section>
+
+<!-- CHAPTERS INTERACTIVE -->
+<section class="section chapters" id="chapters">
+  <p class="kicker reveal">The HMS system</p>
+  <h2 class="reveal">10 Miles = 1 Chapter.</h2>
+  <p class="lede reveal">Distance scares beginners. Chapters don't. The society moves neighbourhood by neighbourhood, ten Miles at a time — tap a chapter to walk the route so far.</p>
+  <div class="chapter-tabs reveal" role="tablist" aria-label="Chapters">
+    <button role="tab" class="chapter-tab" data-chapter="0" aria-selected="false">Chapter 01 · 1–10</button>
+    <button role="tab" class="chapter-tab" data-chapter="1" aria-selected="false">Chapter 02 · 11–20</button>
+    <button role="tab" class="chapter-tab active" data-chapter="2" aria-selected="true">Chapter 03 · 21–30 · Now</button>
+  </div>
+  <div class="chapter-panel reveal" id="chapterPanel">
+    <figure><img id="chapterImg" data-asset="mile23" alt="Mile 23 community run, Malad West"></figure>
+    <div>
+      <p class="chapter-badge" id="chapterBadge">Happening now</p>
+      <h3 id="chapterTitle">21–30 Miles · Malad</h3>
+      <p id="chapterText">We're in Malad now. Mile 22 and Mile 23 were Malad West community runs — 3K, 5K and 10K options — and the next Mile could be your first.</p>
+      <div class="mile-track" id="mileTrack" aria-label="Chapter progress"></div>
+      <p class="chapter-note" id="chapterNote">You don't need to have done Miles 1–20 to show up. Every Mile is a fresh starting line.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT RUN -->
+<section class="section next-run" id="next-run">
+  <div class="next-card reveal">
+    <div>
+      <p class="kicker">Next run</p>
+      <h2>23 December.<br>Be there.</h2>
+      <p>The exact meeting point is shared with the community before we move. Join the WhatsApp community and you'll get it first — along with every run announcement after.</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI" target="_blank" rel="noopener">Get the meeting point</a>
+        <a class="btn btn-outline-dark" href="https://www.instagram.com/hundredmilesociety/" target="_blank" rel="noopener">@hundredmilesociety</a>
+      </div>
+    </div>
+    <figure><img data-asset="mile22" alt="Mile 22 community run, Malad West"><figcaption>Mile 22 · Malad West</figcaption></figure>
+  </div>
+</section>
+
+<!-- FINDER -->
+<section class="section finder" id="finder">
+  <p class="kicker reveal">First time?</p>
+  <h2 class="reveal">Find your starting line.</h2>
+  <p class="lede reveal">Answer two honest questions. We'll point you at the distance that fits your day — walking included, always.</p>
+  <div class="finder-box reveal">
+    <fieldset>
+      <legend>How do you move right now?</legend>
+      <div class="chips" id="paceChips">
+        <button class="chip" data-pace="walk">I mostly walk</button>
+        <button class="chip" data-pace="jog">Walk + jog</button>
+        <button class="chip" data-pace="run">I run already</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>What sounds like a good morning?</legend>
+      <div class="chips" id="goalChips">
+        <button class="chip" data-goal="easy">Easy &amp; social</button>
+        <button class="chip" data-goal="push">A small push</button>
+        <button class="chip" data-goal="big">The big one</button>
+      </div>
+    </fieldset>
+    <div class="finder-result" id="finderResult" aria-live="polite">
+      <strong>Pick one from each row.</strong><span>Your distance will show up here.</span>
+    </div>
+  </div>
+</section>
+
+<!-- WAYS TO MOVE -->
+<section class="section move" id="move">
+  <p class="kicker reveal">What we do</p>
+  <h2 class="reveal">More ways to move.</h2>
+  <div class="move-grid">
+    <article class="move-card reveal"><img data-asset="street" alt="Members running on a Mumbai street"><h3>Running club</h3><p>Community runs, beginner-friendly sessions, group running and marathon preparation — at whatever pace gets you out the door.</p></article>
+    <article class="move-card reveal"><img data-asset="cafe" alt="Members gathering after a run"><h3>Social experiences</h3><p>Café hopping, themed runs, community gatherings. The run ends; the society doesn't.</p></article>
+    <article class="move-card reveal"><img data-asset="nighttrek" alt="Night trek to Garbett Plateau"><h3>Outdoor adventures</h3><p>Treks, hill sessions and outdoor fitness beyond the city streets — sunrise included.</p></article>
+    <article class="move-card reveal"><img data-asset="group" alt="The society together after a session"><h3>Fitness &amp; conditioning</h3><p>Strength training and fitness challenges built for every level, not just athletes.</p></article>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="section gallery-sec" id="gallery">
+  <p class="kicker reveal">The community</p>
+  <h2 class="reveal">Every mile has a story.</h2>
+  <div class="gallery" id="galleryGrid">
+    <figure class="g-wide reveal"><img data-asset="kaju" alt="Kaju Katli run with the society"><figcaption>Kaju Katli Run</figcaption></figure>
+    <figure class="reveal"><img data-asset="halloween" alt="Halloween Run and Rave"><figcaption>Halloween Run &amp; Rave</figcaption></figure>
+    <figure class="reveal"><img data-asset="garbett" alt="Garbett Plateau night trek"><figcaption>Night Trek · Garbett Plateau</figcaption></figure>
+    <figure class="reveal"><img data-asset="singles" alt="Singles Day Run, Malad"><figcaption>Singles Day Run · Malad</figcaption></figure>
+    <figure class="g-wide reveal"><img data-asset="thakur" alt="Mid-week session at Thakur Village"><figcaption>Mid-Week Sesh · Thakur Village — “It was a working day. They still showed up.”</figcaption></figure>
+    <figure class="reveal"><img data-asset="mile23" alt="Mile 23, Malad West"><figcaption>Mile 23 · Malad West</figcaption></figure>
+  </div>
+  <div class="lightbox" id="lightbox" hidden>
+    <button id="lightboxClose" aria-label="Close photo">×</button>
+    <img id="lightboxImg" alt="">
+    <p id="lightboxCap"></p>
+  </div>
+</section>
+
+<!-- REELS -->
+<section class="section reels-sec" id="reels">
+  <p class="kicker reveal">From Instagram</p>
+  <h2 class="reveal">The movement, moving.</h2>
+  <p class="lede reveal">Real reels from @hundredmilesociety. Tap any tile to watch the original.</p>
+  <div class="reel-wall" id="reelWall"></div>
+  <a class="btn btn-ghost reveal" href="https://www.instagram.com/hundredmilesociety/" target="_blank" rel="noopener">Follow @hundredmilesociety</a>
+</section>
+
+<!-- LOCATIONS -->
+<section class="section locations" id="locations">
+  <p class="kicker reveal">Where we move</p>
+  <h2 class="reveal">Malad to Dahisar. And beyond.</h2>
+  <div class="loc-tabs reveal" id="locTabs"></div>
+  <div class="loc-panel reveal" id="locPanel" aria-live="polite"></div>
+  <p class="loc-note reveal">Meeting points change by run and are shared with the community before we move. Join the WhatsApp community for the exact start location each time.</p>
+</section>
+
+<!-- FOUNDER -->
+<section class="section founder" id="founder">
+  <p class="kicker reveal">The founder's story</p>
+  <h2 class="reveal">Built one mile at a time.</h2>
+  <div class="founder-grid">
+    <figure class="reveal"><img data-asset="founder" alt="Karun Aranakkal with the society"><figcaption>Karun with the society</figcaption></figure>
+    <div class="reveal">
+      <h3>Karun Aranakkal <a href="https://www.instagram.com/aranakkalk/" target="_blank" rel="noopener">@aranakkalk ↗</a></h3>
+      <p>Hundred Mile Society began with one person's decision to start. Karun's own transformation — losing 35 kg and progressing into ultramarathon running — taught him something simple: the hardest part isn't the distance. It's believing you belong out there at all.</p>
+      <p>He built HMS from scratch alongside a full-time job — early alarms, evening sessions, showing up even in the rain — because consistency, not intensity, is what changes people.</p>
+      <p>So he built the community he wished he'd had at the start: one where a first-time walker and an ultramarathoner share the same road, the same coffee, and the same society. The community is the hero here — Karun just holds the door open.</p>
+      <div class="ambition">
+        <span>The personal ambition</span>
+        <strong>100 Miles · November 2027</strong>
+        <p>One hundred miles in a single effort. Every community mile between now and then is training — and everyone's invited along for the journey.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section faq" id="faq">
+  <p class="kicker reveal">First mile? Start here</p>
+  <h2 class="reveal">Beginner questions, honest answers.</h2>
+  <div class="accordion" id="accordion">
+    <div class="acc-item reveal"><button class="acc-btn" aria-expanded="false">Can I walk?</button><div class="acc-body"><p>Yes — walkers are core members of this society, not an afterthought. Community runs welcome walking, jogging and running side by side, with no pace pressure and no one left behind.</p></div></div>
+    <div class="acc-item reveal"><button class="acc-btn" aria-expanded="false">Can I come alone?</button><div class="acc-body"><p>Most people do. “Strangers today, running buddies tomorrow” is literally how HMS works — show up solo, and the post-run coffee does the introductions.</p></div></div>
+    <div class="acc-item reveal"><button class="acc-btn" aria-expanded="false">What distance will I do?</button><div class="acc-body"><p>Your choice. Community runs have offered 3K, 5K and 10K options, and you can join any Mile of a chapter without having done the ones before it.</p></div></div>
+    <div class="acc-item reveal"><button class="acc-btn" aria-expanded="false">What do I need to bring or wear?</button><div class="acc-body"><p>Comfortable clothes and shoes you can move in — that's genuinely it to start. You don't need expensive equipment or a runner's wardrobe to belong here.</p></div></div>
+    <div class="acc-item reveal"><button class="acc-btn" aria-expanded="false">Is it free?</button><div class="acc-body"><p>Community runs are free. Special café or event passes can differ — the announcement for each experience always says so upfront.</p></div></div>
+    <div class="acc-item reveal"><button class="acc-btn" aria-expanded="false">Where do I get the exact meeting point?</button><div class="acc-body"><p>Exact meeting points are shared with the community before each run. Join the WhatsApp community for announcements — the next run is 23 December.</p></div></div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="section join" id="join">
+  <h2 class="reveal">Your first mile<br>starts here.</h2>
+  <p class="reveal">You don't need to be fast. You don't need to be experienced.<br>You just need to show up.</p>
+  <div class="hero-actions reveal">
+    <a class="btn btn-lime" href="https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI" target="_blank" rel="noopener">Join our WhatsApp community</a>
+    <a class="btn btn-ghost" href="https://www.instagram.com/hundredmilesociety/" target="_blank" rel="noopener">Follow on Instagram</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="foot-brand"><img data-asset="logo" alt="Hundred Mile Society logo"><div><strong>Hundred Mile Society</strong><span>Mumbai, India · Different starting lines. One society.</span></div></div>
+  <nav aria-label="Footer">
+    <a href="#chapters">Chapters</a><a href="#gallery">Gallery</a><a href="#founder">Founder</a><a href="#faq">FAQ</a>
+    <a href="https://www.instagram.com/hundredmilesociety/" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI" target="_blank" rel="noopener">WhatsApp Community</a>
+    <a href="mailto:hundredmilesociety@gmail.com">hundredmilesociety@gmail.com</a>
+  </nav>
+  <p class="foot-note">Demo concept built for Hundred Mile Society — not the official website. Photos and reels belong to @hundredmilesociety.</p>
+</footer>
+
+<a class="sticky-join" href="https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI" target="_blank" rel="noopener">Join the community · Next run 23 Dec</a>
+<script src="script.js"></script>
+</body>
+</html>

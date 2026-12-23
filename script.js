@@ -1,4 +1,4 @@
-// Hundred Mile Society — demo concept
+// Hundred Mile Society
 // Images ship as base64 text assets (assets/<name>.jpg.b64) so the whole
 // site can live in a GitHub repo; this loader turns them back into photos.
 (function () {

@@ -45,6 +45,16 @@ body::after {
     radial-gradient(760px 420px at 50% 0%, rgba(200, 245, 66, 0.1), transparent 70%);
 }
 
+/* Solid dark header so kinetic/hero text never bleeds behind logo or nav (zero heavy blur) */
+.site-header {
+  background: rgba(10, 10, 10, 0.96);
+  border-bottom-color: rgba(244, 241, 234, 0.1);
+}
+
+.site-header.is-scrolled {
+  background: rgba(10, 10, 10, 0.99);
+}
+
 /* --------------------------------------------------------------------------
    3. Floating Pill Navbar Shrink on Scroll (Desktop, zero backdrop blur)
    -------------------------------------------------------------------------- */
@@ -66,89 +76,85 @@ body::after {
 
   .site-header.is-scrolled {
     top: 12px;
-    height: 60px;
-    width: min(1160px, calc(100% - 32px));
+    height: 62px;
+    width: min(1180px, calc(100% - 32px));
     border-radius: var(--radius-pill);
-    background: rgba(12, 14, 11, 0.96);
+    background: rgba(10, 10, 10, 0.99);
     border: 1px solid rgba(244, 241, 234, 0.16);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
   }
 
   .site-header.is-scrolled .header-inner {
     width: 100%;
-    padding-inline: 18px 10px;
+    padding-inline: 18px 12px;
+  }
+
+  .site-header.is-scrolled .brand-logo {
+    width: 42px;
+    height: 42px;
+  }
+
+  .site-header.is-scrolled .wordmark {
+    min-height: 42px;
   }
 
   .site-header.is-scrolled .wordmark-main {
-    font-size: 1.32rem;
+    font-size: 1.28rem;
   }
 
   .site-header.is-scrolled .wordmark-sub {
-    font-size: 0.6rem;
+    font-size: 0.58rem;
     letter-spacing: 0.26em;
   }
 
   .site-header.is-scrolled .site-nav a {
-    padding: 0 10px;
-    font-size: 0.86rem;
+    padding: 0 9px;
+    font-size: 0.85rem;
   }
 }
 
-/* Subtle header nav spacing so Zinda + Cmd+K + Run beat + Join fit cleanly */
-.cmdk-trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-dark-strong);
-  background: rgba(10, 11, 10, 0.55);
-  color: rgba(244, 241, 234, 0.88);
-  font-size: 0.8rem;
-  font-weight: 600;
-  transition: border-color 0.2s ease, color 0.2s ease, transform 0.18s var(--ease-out);
-}
-
-.cmdk-trigger:hover {
-  border-color: var(--lime);
-  color: var(--lime);
-}
-
-.cmdk-trigger:active {
-  transform: scale(0.95);
-}
-
-.cmdk-trigger svg {
-  width: 16px;
-  height: 16px;
+/* Clean desktop nav spacing — zero overlap/wrap at any viewport */
+.site-nav {
+  gap: 2px;
   flex-shrink: 0;
 }
 
-.cmdk-kbd {
-  display: none;
-  padding: 2px 6px;
-  border-radius: 6px;
-  border: 1px solid rgba(244, 241, 234, 0.22);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted-light);
+.site-nav a {
+  padding: 0 10px;
+  font-size: 0.88rem;
+  white-space: nowrap;
 }
 
-@media (min-width: 1120px) {
-  .cmdk-kbd {
-    display: inline-flex;
+.header-actions {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-cta {
+  white-space: nowrap;
+  padding-inline: 16px;
+}
+
+@media (min-width: 960px) and (max-width: 1079px) {
+  .site-nav a {
+    padding: 0 7px;
+    font-size: 0.82rem;
+  }
+  .sound-label {
+    display: none;
+  }
+  .header-cta {
+    padding-inline: 14px;
+    font-size: 0.82rem;
   }
 }
 
 .zinda-btn {
   display: none;
+  white-space: nowrap;
 }
 
-@media (min-width: 1080px) {
+@media (min-width: 1180px) {
   .zinda-btn {
     display: inline-flex;
   }
@@ -223,10 +229,18 @@ body::after {
   }
 }
 
-/* Oversized Kinetic Typography Layer in Hero */
+/* Oversized Kinetic Typography Layer in Hero (anchored safely below header) */
+.hero {
+  isolation: isolate;
+}
+
 .hero-kinetic {
   position: absolute;
-  inset: auto 0 18%;
+  left: 0;
+  right: 0;
+  bottom: 10%;
+  top: auto;
+  max-height: 55%;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
@@ -245,14 +259,14 @@ body::after {
 .hero-kinetic-line {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(6rem, 15vw, 13.5rem);
-  line-height: 0.82;
+  font-size: clamp(5rem, 12vw, 11rem);
+  line-height: 0.86;
   letter-spacing: -0.025em;
   text-transform: uppercase;
   white-space: nowrap;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.09);
-  opacity: 0.72;
+  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.08);
+  opacity: 0.68;
   transform: translate3d(0, 0, 0);
 }
 
@@ -260,10 +274,11 @@ body::after {
   -webkit-text-stroke: 1.5px rgba(200, 245, 66, 0.16);
 }
 
-/* Make sure hero content stays cleanly above kinetic strip */
+/* Make sure hero content stays cleanly above kinetic strip & aligned to container */
 .hero-content {
   position: relative;
   z-index: 2;
+  width: min(100% - 40px, var(--container-max));
 }
 
 /* --------------------------------------------------------------------------
@@ -1056,135 +1071,7 @@ body::after {
 }
 
 /* --------------------------------------------------------------------------
-   14. Command Palette (Cmd/Ctrl+K) — zero backdrop blur, fast solid scrim
-   -------------------------------------------------------------------------- */
-.cmdk-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 2500;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: min(14vh, 110px) 16px 24px;
-  background: rgba(6, 7, 6, 0.84);
-}
-
-.cmdk-backdrop[hidden] {
-  display: none;
-}
-
-.cmdk-dialog {
-  width: min(100%, 600px);
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(200, 245, 66, 0.35);
-  background: #121411;
-  color: var(--bg-cream);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  overflow: hidden;
-}
-
-.cmdk-input-wrap {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border-dark);
-}
-
-.cmdk-input-wrap svg {
-  width: 20px;
-  height: 20px;
-  color: var(--lime);
-  flex-shrink: 0;
-}
-
-.cmdk-input {
-  flex: 1;
-  background: transparent;
-  border: 0;
-  color: var(--bg-cream);
-  font-size: 1rem;
-  min-height: 36px;
-}
-
-.cmdk-input:focus {
-  outline: none;
-}
-
-.cmdk-close {
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  border: 1px solid var(--border-dark-strong);
-  background: var(--bg-dark);
-  color: var(--ink-muted-light);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.cmdk-list {
-  max-height: min(52vh, 380px);
-  overflow-y: auto;
-  padding: 8px;
-  display: grid;
-  gap: 4px;
-}
-
-.cmdk-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  min-height: 46px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  border: 0;
-  background: transparent;
-  color: var(--bg-cream);
-  text-align: left;
-  font-size: 0.94rem;
-  transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-.cmdk-item:hover,
-.cmdk-item.is-active {
-  background: rgba(200, 245, 66, 0.14);
-  color: var(--lime);
-}
-
-.cmdk-item-group {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-muted-light);
-  flex-shrink: 0;
-}
-
-.cmdk-item.is-active .cmdk-item-group {
-  color: var(--lime);
-}
-
-.cmdk-empty {
-  padding: 24px 16px;
-  text-align: center;
-  color: var(--ink-muted-light);
-  font-size: 0.92rem;
-}
-
-.cmdk-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 16px;
-  border-top: 1px solid var(--border-dark);
-  font-size: 0.75rem;
-  color: var(--ink-muted-light);
-}
-
-/* --------------------------------------------------------------------------
-   15. Reduced Motion Respect for Update 2 features
+   14. Reduced Motion Respect for Update 2 features
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   .hero-img--kenburns {
@@ -1210,9 +1097,25 @@ body::after {
   }
 }
 
-/* Scroll progress — same green line as blog articles */
-.read-progress{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(200,245,66,.15);z-index:9999;pointer-events:none}
-.read-progress-bar{height:100%;background:#C8F542;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+/* Scroll progress — unified robust green line (iOS & desktop width %) */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: rgba(200, 245, 66, 0.18);
+  z-index: 100000;
+  pointer-events: none;
+}
+
+.read-progress-bar {
+  height: 100%;
+  width: 0;
+  background: #C8F542;
+  transform: none;
+  box-shadow: 0 0 8px rgba(200, 245, 66, 0.8);
+}
 
 /* ==========================================================================
    Update 3 — Real Info from hundredmilesociety.com
@@ -1704,5 +1607,213 @@ body::after {
   .pace-group-card,
   .cal-nav-btn {
     transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Update 4 — Logo, Header, Scroll Fade & Mobile 360px Polish (Sample 4)
+   ========================================================================== */
+
+/* Scroll fade in/out animations */
+.scroll-fade {
+  opacity: 0.12;
+  transform: translateY(24px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.scroll-fade.in-view {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-fade {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Circular navy badge logo with lime ring (~52px), aligned stacked wordmark, not cut */
+.wordmark {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+  min-height: 52px;
+  flex-shrink: 0;
+}
+
+.wordmark-text {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 0.92;
+  white-space: nowrap;
+}
+
+.brand-logo {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  flex: 0 0 auto;
+  background: #0b2a4a;
+  box-shadow: 0 0 0 2px rgba(200, 245, 66, 0.88), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.site-header .header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.footer-brand .wordmark {
+  min-height: 52px;
+}
+
+.footer-brand .brand-logo {
+  width: 52px;
+  height: 52px;
+}
+
+/* Mobile-friendly header & sticky bar down to 360px */
+@media (max-width: 640px) {
+  :root {
+    --header-h: 62px;
+  }
+
+  .site-header {
+    height: 62px;
+  }
+
+  .site-header .header-inner {
+    min-height: 62px;
+    padding-inline: 14px;
+    gap: 10px;
+  }
+
+  .wordmark {
+    gap: 8px;
+    min-height: 44px;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .wordmark-main {
+    font-size: 1.08rem;
+    letter-spacing: 0.02em;
+  }
+
+  .wordmark-sub {
+    font-size: 0.54rem;
+    letter-spacing: 0.22em;
+  }
+
+  .footer-brand .wordmark-main {
+    font-size: 1.4rem;
+  }
+
+  .footer-brand .wordmark-sub {
+    font-size: 0.62rem;
+    letter-spacing: 0.26em;
+  }
+
+  .mobile-drawer {
+    top: 62px;
+    max-height: calc(100dvh - 62px);
+    overflow-y: auto;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .announcement-card {
+    gap: 20px;
+    padding: 22px;
+  }
+
+  body {
+    padding-bottom: 96px;
+  }
+
+  .site-footer {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-join-bar {
+    gap: 8px;
+    padding: 8px 8px 8px 14px;
+  }
+
+  .mobile-join-copy strong {
+    font-size: 0.82rem;
+  }
+
+  .mobile-join-copy span {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+
+  .mobile-join-bar .btn {
+    font-size: 0.78rem;
+    padding: 0 13px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .header-inner {
+    padding-inline: 12px;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  .wordmark-main {
+    font-size: 1rem;
+  }
+
+  .wordmark-sub {
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
+  }
+
+  .sound-toggle,
+  .menu-toggle {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+  }
+
+  .mobile-join-bar {
+    left: 10px;
+    right: 10px;
+    padding: 7px 7px 7px 12px;
+  }
+
+  .mobile-join-bar .btn {
+    font-size: 0.75rem;
+    padding: 0 11px;
   }
 }

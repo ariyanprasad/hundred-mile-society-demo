@@ -1,208 +1,607 @@
-// Hundred Mile Society
-// Images ship as base64 text assets (assets/<name>.jpg.b64) so the whole
-// site can live in a GitHub repo; this loader turns them back into photos.
-(function () {
-  "use strict";
+/* ==========================================================================
+   Hundred Mile Society — Interactive Script
+   Clean vanilla JS · Zero external dependencies · Reduced-motion safe
+   ========================================================================== */
 
-  var cache = {};
-  function loadAsset(name) {
-    if (!cache[name]) {
-      cache[name] = fetch("assets/" + name + ".jpg.b64")
-        .then(function (r) { if (!r.ok) throw new Error(name); return r.text(); })
-        .then(function (b64) { return "data:image/jpeg;base64," + b64.trim(); });
+(() => {
+  'use strict';
+
+  const WA_JOIN_URL = 'https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI';
+  const HMS_EMAIL = 'hundredmilesociety@gmail.com';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Enable progressive reveal styles only when JS is confirmed running
+  document.documentElement.classList.add('js-ready');
+
+  /* ------------------------------------------------------------------------
+     1. Web Audio API: Subtle Tap SFX + Soft Dawn Ambient (muted by default)
+     ------------------------------------------------------------------------ */
+  const soundToggle = document.getElementById('soundToggle');
+  const soundLabel = soundToggle ? soundToggle.querySelector('.sound-label') : null;
+  let audioCtx = null;
+  let ambientGain = null;
+  let ambientStarted = false;
+  let soundEnabled = false;
+
+  function ensureAudioContext() {
+    if (!audioCtx) {
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) return null;
+      audioCtx = new AudioContextCtor();
     }
-    return cache[name];
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
   }
-  document.querySelectorAll("img[data-asset]").forEach(function (img) {
-    loadAsset(img.dataset.asset).then(function (src) { img.src = src; }).catch(function () {});
-  });
 
-  // Mobile menu
-  var menuBtn = document.getElementById("menuBtn");
-  var navLinks = document.querySelector(".nav-links");
-  menuBtn.addEventListener("click", function () {
-    var open = navLinks.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", open);
-  });
-  navLinks.querySelectorAll("a").forEach(function (a) {
-    a.addEventListener("click", function () { navLinks.classList.remove("open"); });
-  });
+  function startAmbientBed(ctx) {
+    if (ambientStarted) return;
+    ambientStarted = true;
 
-  // Marquee: duplicate track for a seamless loop
-  var track = document.getElementById("marqueeTrack");
-  track.innerHTML += track.innerHTML;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.connect(ctx.destination);
+    ambientGain = master;
 
-  // Scroll reveals
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+    // Gentle warm low-pass filtered chord (subtle dawn breeze feel)
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(340, ctx.currentTime);
+    filter.Q.setValueAtTime(0.8, ctx.currentTime);
+    filter.connect(master);
+
+    const freqs = [110, 164.81, 220]; // A2, E3, A3 open fifth warmth
+    freqs.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const oscGain = ctx.createGain();
+      osc.type = i === 1 ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      oscGain.gain.setValueAtTime(i === 0 ? 0.16 : 0.08, ctx.currentTime);
+      osc.connect(oscGain);
+      oscGain.connect(filter);
+      osc.start();
     });
-  }, { threshold: 0.12 });
-  document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
 
-  // Animated counters
-  var counted = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      counted.unobserve(e.target);
-      var target = +e.target.dataset.count, start = null;
-      function step(ts) {
-        if (!start) start = ts;
-        var p = Math.min((ts - start) / 1200, 1);
-        e.target.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
-        if (p < 1) requestAnimationFrame(step);
+    // Very subtle slow filter drift
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.09, ctx.currentTime);
+    lfoGain.gain.setValueAtTime(75, ctx.currentTime);
+    lfo.connect(lfoGain);
+    lfoGain.connect(filter.frequency);
+    lfo.start();
+  }
+
+  function playTapSfx() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.055);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  }
+
+  function setSoundState(enabled) {
+    soundEnabled = enabled;
+    if (!soundToggle) return;
+    soundToggle.setAttribute('aria-pressed', String(enabled));
+    soundToggle.setAttribute(
+      'aria-label',
+      enabled ? 'Mute subtle sound and ambient audio' : 'Enable subtle sound and ambient audio'
+    );
+    if (soundLabel) {
+      soundLabel.textContent = enabled ? 'Sound on' : 'Sound off';
+    }
+
+    if (enabled) {
+      const ctx = ensureAudioContext();
+      if (ctx) {
+        startAmbientBed(ctx);
+        if (ambientGain) {
+          ambientGain.gain.cancelScheduledValues(ctx.currentTime);
+          ambientGain.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.8);
+        }
+        playTapSfx();
       }
-      requestAnimationFrame(step);
-    });
-  }, { threshold: 0.5 });
-  document.querySelectorAll("[data-count]").forEach(function (el) { counted.observe(el); });
-
-  // Chapters interactive
-  var chapters = [
-    { badge: "Where it began", title: "1–10 Miles · IC Colony, Borivali",
-      text: "The first ten Miles, and the incline sessions that gave the society its legs. A handful of people, early alarms, and a simple idea: show up together.",
-      note: "Chapter complete. The streets remember.", img: "group", alt: "The society in the early chapter days", done: 10 },
-    { badge: "The society grows", title: "11–20 Miles · Thakur Village",
-      text: "Ten more Miles on the east side — new streets, new faces, same starting-line energy. Mid-week sessions, working days, and still they showed up.",
-      note: "Chapter complete. Thakur Village still hosts mid-week seshs.", img: "thakur", alt: "Mid-week session, Thakur Village", done: 10 },
-    { badge: "Happening now", title: "21–30 Miles · Malad",
-      text: "We're in Malad now. Mile 22 and Mile 23 were Malad West community runs — 3K, 5K and 10K options — and the next Mile could be your first.",
-      note: "You don't need to have done Miles 1–20 to show up. Every Mile is a fresh starting line.", img: "mile23", alt: "Mile 23 community run, Malad West", done: 3 }
-  ];
-  var chapterImg = document.getElementById("chapterImg");
-  function showChapter(i) {
-    var c = chapters[i];
-    document.querySelectorAll(".chapter-tab").forEach(function (t, j) {
-      t.classList.toggle("active", i === j);
-      t.setAttribute("aria-selected", i === j);
-    });
-    document.getElementById("chapterBadge").textContent = c.badge;
-    document.getElementById("chapterTitle").textContent = c.title;
-    document.getElementById("chapterText").textContent = c.text;
-    document.getElementById("chapterNote").textContent = c.note;
-    chapterImg.alt = c.alt;
-    loadAsset(c.img).then(function (src) { chapterImg.src = src; });
-    var trackEl = document.getElementById("mileTrack");
-    trackEl.innerHTML = "";
-    for (var m = 0; m < 10; m++) {
-      var dot = document.createElement("span");
-      dot.className = "mile-dot" + (m < c.done ? " done" : "");
-      trackEl.appendChild(dot);
+    } else if (audioCtx && ambientGain) {
+      ambientGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      ambientGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
     }
   }
-  document.querySelectorAll(".chapter-tab").forEach(function (tab) {
-    tab.addEventListener("click", function () { showChapter(+tab.dataset.chapter); });
-  });
-  showChapter(2);
 
-  // First-run finder
-  var pace = null, goal = null;
-  var answers = {
-    "walk-easy": ["Start with the 3K walk", "Walk the whole thing, chat the whole way, coffee after. That's a real HMS morning."],
-    "walk-push": ["3K, with jog intervals", "Walk most of it, jog the bits that feel good. Nobody is timing you."],
-    "walk-big": ["5K at walking pace", "A bigger morning, still zero pressure. Walkers finish with the group, not behind it."],
-    "jog-easy": ["Easy 3K jog", "Conversational pace, meet people, leave wanting more."],
-    "jog-push": ["The 5K", "The society's sweet spot — a proper push with company the whole way."],
-    "jog-big": ["5K now, 10K soon", "Do the 5K this run. The 10K will still be there next Mile, and so will we."],
-    "run-easy": ["Social 5K", "Easy miles, good people. Save the effort for coffee conversation."],
-    "run-push": ["The 10K", "Full community-run distance with 3K and 5K friends around you."],
-    "run-big": ["10K + help a beginner", "Run your 10K, then cheer the last walkers home. That's the society way."]
+  if (soundToggle) {
+    soundToggle.addEventListener('click', () => {
+      setSoundState(!soundEnabled);
+    });
+  }
+
+  document.addEventListener('click', (event) => {
+    const target = event.target.closest('[data-sfx="tap"]');
+    if (target && target !== soundToggle) {
+      playTapSfx();
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     2. Split-Panel Intro Curtain (auto-opens, skippable, reduced-motion safe)
+     ------------------------------------------------------------------------ */
+  const introCurtain = document.getElementById('introCurtain');
+  const introSkip = document.getElementById('introSkip');
+  let introClosed = false;
+
+  function dismissIntro(instant = false) {
+    if (!introCurtain || introClosed) return;
+    introClosed = true;
+    try {
+      sessionStorage.setItem('hmsIntroSeen', '1');
+    } catch (_) {
+      // Ignore storage errors in restricted browsing modes
+    }
+
+    if (instant || prefersReducedMotion) {
+      introCurtain.classList.add('is-done');
+      return;
+    }
+
+    introCurtain.classList.add('is-opening');
+    window.setTimeout(() => {
+      introCurtain.classList.add('is-done');
+    }, 800);
+  }
+
+  if (introCurtain) {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('hmsIntroSeen') === '1';
+    } catch (_) {
+      seen = false;
+    }
+
+    if (prefersReducedMotion || seen) {
+      dismissIntro(true);
+    } else {
+      window.setTimeout(() => dismissIntro(false), 680);
+    }
+
+    if (introSkip) {
+      introSkip.addEventListener('click', () => dismissIntro(false));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !introClosed) {
+        dismissIntro(false);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Header Scroll State, Mobile Drawer & Sticky Mobile Join Bar
+     ------------------------------------------------------------------------ */
+  const siteHeader = document.getElementById('siteHeader');
+  const menuToggle = document.getElementById('menuToggle');
+  const mobileDrawer = document.getElementById('mobileDrawer');
+  const mobileJoinBar = document.getElementById('mobileJoinBar');
+
+  function updateScrollUI() {
+    const y = window.scrollY || window.pageYOffset;
+    if (siteHeader) {
+      siteHeader.classList.toggle('is-scrolled', y > 24);
+    }
+    if (mobileJoinBar) {
+      mobileJoinBar.classList.toggle('is-visible', y > 420);
+    }
+  }
+
+  window.addEventListener('scroll', updateScrollUI, { passive: true });
+  updateScrollUI();
+
+  function closeMobileMenu() {
+    if (!menuToggle || !mobileDrawer) return;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Open menu');
+    mobileDrawer.hidden = true;
+  }
+
+  if (menuToggle && mobileDrawer) {
+    menuToggle.addEventListener('click', () => {
+      const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
+      menuToggle.setAttribute('aria-expanded', String(!expanded));
+      menuToggle.setAttribute('aria-label', expanded ? 'Open menu' : 'Close menu');
+      mobileDrawer.hidden = expanded;
+      playTapSfx();
+    });
+
+    mobileDrawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMobileMenu);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!mobileDrawer.hidden && !siteHeader.contains(e.target)) {
+        closeMobileMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mobileDrawer.hidden) {
+        closeMobileMenu();
+        menuToggle.focus();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Scroll Reveals (safety timeout guarantees zero blank sections)
+     ------------------------------------------------------------------------ */
+  const revealItems = Array.from(document.querySelectorAll('.reveal'));
+
+  function revealAll() {
+    revealItems.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    revealAll();
+  } else {
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    revealItems.forEach((el) => observer.observe(el));
+
+    // Safety fallback for fast jumps or short viewports
+    window.setTimeout(revealAll, 2400);
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Gentle Counters (never start at 0 — HTML always holds real values)
+     ------------------------------------------------------------------------ */
+  const counters = document.querySelectorAll('[data-count-target]');
+  if (!prefersReducedMotion && counters.length > 0 && 'IntersectionObserver' in window) {
+    const counterObs = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          const target = Number(el.dataset.countTarget);
+          const start = Number(el.dataset.countStart);
+          if (!Number.isFinite(target) || !Number.isFinite(start) || start <= 0) {
+            obs.unobserve(el);
+            return;
+          }
+
+          const duration = 900;
+          const t0 = performance.now();
+
+          function tick(now) {
+            const p = Math.min((now - t0) / duration, 1);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = String(Math.round(start + (target - start) * eased));
+            if (p < 1) {
+              requestAnimationFrame(tick);
+            } else {
+              el.textContent = String(target);
+            }
+          }
+
+          requestAnimationFrame(tick);
+          obs.unobserve(el);
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    counters.forEach((c) => counterObs.observe(c));
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Interactive Chapter Explorer (accessible tablist + progress fill)
+     ------------------------------------------------------------------------ */
+  const chapterTabs = Array.from(document.querySelectorAll('.chapter-tab'));
+  const chapterPanels = Array.from(document.querySelectorAll('.chapter-panel'));
+  const trackFill = document.getElementById('chapterTrackFill');
+  const trackWidths = ['10%', '20%', '30%'];
+
+  function activateChapter(index) {
+    chapterTabs.forEach((tab, i) => {
+      const active = i === index;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+    });
+
+    chapterPanels.forEach((panel, i) => {
+      const active = i === index;
+      panel.hidden = !active;
+      panel.classList.toggle('is-active', active);
+    });
+
+    if (trackFill && trackWidths[index]) {
+      trackFill.style.width = trackWidths[index];
+    }
+  }
+
+  chapterTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateChapter(index));
+
+    tab.addEventListener('keydown', (e) => {
+      let next = null;
+      if (e.key === 'ArrowRight') next = (index + 1) % chapterTabs.length;
+      if (e.key === 'ArrowLeft') next = (index - 1 + chapterTabs.length) % chapterTabs.length;
+      if (e.key === 'Home') next = 0;
+      if (e.key === 'End') next = chapterTabs.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        activateChapter(next);
+        chapterTabs[next].focus();
+        playTapSfx();
+      }
+    });
+  });
+
+  // Ensure initial track state matches active Malad chapter (Miles 21-30)
+  activateChapter(2);
+
+  /* ------------------------------------------------------------------------
+     7. First-Run Finder (2 simple questions -> Walk / 3K / 5K / 10K)
+     ------------------------------------------------------------------------ */
+  const finderState = { level: 'walk', vibe: 'easy' };
+  const resultDistance = document.getElementById('resultDistance');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultDesc = document.getElementById('resultDesc');
+
+  const RECOMMENDATIONS = {
+    'walk:easy': {
+      distance: 'Walk',
+      title: 'Start easy and soak up the morning.',
+      desc: 'Walk the route at a relaxed pace, meet a few people, and finish at the same circle as everyone else. Zero pressure to jog a single step until you feel like it.'
+    },
+    'walk:stretch': {
+      distance: '3K',
+      title: 'Try a walk-jog 3K at your own rhythm.',
+      desc: 'Alternate comfortable walking with short easy jogs whenever it feels good. The 3K option is built specifically so first-timers feel right at home.'
+    },
+    'walk:steady': {
+      distance: '3K',
+      title: 'Join the 3K group and build a habit.',
+      desc: 'Keep it short, steady, and encouraging. Finishing your first 3K with people around you makes showing up next time much easier.'
+    },
+    'jog:easy': {
+      distance: '3K',
+      title: 'Easy, conversational 3K miles.',
+      desc: 'Move comfortably without chasing the clock. You can chat, walk a stretch whenever you want, and still have energy left for the post-run circle.'
+    },
+    'jog:stretch': {
+      distance: '5K',
+      title: 'Go for a friendly run-walk 5K.',
+      desc: 'If you already jog a little, a relaxed 5K with walking breaks is a great gentle stretch — no pressure to hold a continuous run.'
+    },
+    'jog:steady': {
+      distance: '5K',
+      title: 'Find your groove on the 5K route.',
+      desc: 'A balanced morning distance where you can settle into a steady effort while sharing the road with a welcoming mix of paces.'
+    },
+    'five:easy': {
+      distance: '5K',
+      title: 'Cruise an unhurried social 5K.',
+      desc: 'Use the 5K option to keep things light, chat with new runners, and enjoy the morning instead of staring at splits.'
+    },
+    'five:stretch': {
+      distance: '10K',
+      title: 'Step up to the 10K option.',
+      desc: 'Feeling ready to add distance? Take on the 10K at an easy, honest pace — walk-break friendly and supported along the same morning.'
+    },
+    'five:steady': {
+      distance: '5K / 10K',
+      title: 'Pick your mood at the starting line.',
+      desc: 'Choose a crisp 5K or settle into the 10K depending on how your legs feel that morning. Both share the same community meetup.'
+    },
+    'long:easy': {
+      distance: '10K',
+      title: 'Bank easy time on feet with the 10K.',
+      desc: 'Keep the heart rate friendly and treat the morning as a relaxed base run alongside the society crew.'
+    },
+    'long:stretch': {
+      distance: '10K',
+      title: 'Long-range 10K with the morning pack.',
+      desc: 'Our longer community option fits right into bigger goals — whether you are eyeing a half marathon, full marathon, or your own hundred.'
+    },
+    'long:steady': {
+      distance: '10K',
+      title: 'Steady 10K miles on the same road.',
+      desc: 'Run strong while staying connected to the wider circle — different starting lines, one society from start to finish.'
+    }
   };
-  function finder() {
-    if (!pace || !goal) return;
-    var a = answers[pace + "-" + goal];
-    var box = document.getElementById("finderResult");
-    box.innerHTML = "";
-    var strong = document.createElement("strong"); strong.textContent = a[0];
-    var span = document.createElement("span");
-    span.textContent = a[1] + " Next run: 23 December — join the WhatsApp community for the meeting point.";
-    box.appendChild(strong); box.appendChild(span);
+
+  function updateFinderResult() {
+    if (!resultDistance || !resultTitle || !resultDesc) return;
+    const key = `${finderState.level}:${finderState.vibe}`;
+    const rec = RECOMMENDATIONS[key] || RECOMMENDATIONS['walk:easy'];
+    resultDistance.textContent = rec.distance;
+    resultTitle.textContent = rec.title;
+    resultDesc.textContent = rec.desc;
   }
-  function chipGroup(id, key) {
-    document.querySelectorAll("#" + id + " .chip").forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        document.querySelectorAll("#" + id + " .chip").forEach(function (c) { c.classList.remove("active"); });
-        chip.classList.add("active");
-        if (key === "pace") pace = chip.dataset.pace; else goal = chip.dataset.goal;
-        finder();
+
+  document.querySelectorAll('.choice-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.q;
+      const val = btn.dataset.val;
+      if (!q || !val) return;
+      finderState[q] = val;
+
+      document.querySelectorAll(`.choice-pill[data-q="${q}"]`).forEach((sibling) => {
+        const selected = sibling === btn;
+        sibling.classList.toggle('is-selected', selected);
+        sibling.setAttribute('aria-pressed', String(selected));
       });
+
+      updateFinderResult();
     });
+  });
+
+  /* ------------------------------------------------------------------------
+     8. FAQ Accordion (smooth grid-row transitions, keyboard friendly)
+     ------------------------------------------------------------------------ */
+  const faqItems = Array.from(document.querySelectorAll('.faq-item'));
+
+  faqItems.forEach((item) => {
+    const trigger = item.querySelector('.faq-trigger');
+    if (!trigger) return;
+
+    trigger.addEventListener('click', () => {
+      const isOpen = item.classList.contains('is-open');
+
+      faqItems.forEach((other) => {
+        other.classList.remove('is-open');
+        const otherBtn = other.querySelector('.faq-trigger');
+        if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+      });
+
+      if (!isOpen) {
+        item.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     9. Join / Say Hello Form (validated -> honest WhatsApp + Email flow)
+     ------------------------------------------------------------------------ */
+  const joinForm = document.getElementById('joinForm');
+  const formSuccess = document.getElementById('formSuccess');
+  const nameInput = document.getElementById('userName');
+  const distanceSelect = document.getElementById('userDistance');
+  const messageInput = document.getElementById('userMessage');
+  const nameError = document.getElementById('nameError');
+  const distanceError = document.getElementById('distanceError');
+  const previewMessage = document.getElementById('previewMessage');
+  const copyAndOpenWa = document.getElementById('copyAndOpenWa');
+  const emailFallbackLink = document.getElementById('emailFallbackLink');
+  const resetFormBtn = document.getElementById('resetFormBtn');
+  const copyStatus = document.getElementById('copyStatus');
+  let preparedGreeting = '';
+
+  function clearErrors() {
+    if (nameError) nameError.textContent = '';
+    if (distanceError) distanceError.textContent = '';
+    if (nameInput) nameInput.removeAttribute('aria-invalid');
+    if (distanceSelect) distanceSelect.removeAttribute('aria-invalid');
   }
-  chipGroup("paceChips", "pace");
-  chipGroup("goalChips", "goal");
 
-  // Gallery lightbox
-  var lightbox = document.getElementById("lightbox");
-  var lbImg = document.getElementById("lightboxImg");
-  var lbCap = document.getElementById("lightboxCap");
-  document.querySelectorAll("#galleryGrid figure").forEach(function (fig) {
-    fig.addEventListener("click", function () {
-      var img = fig.querySelector("img");
-      lbImg.src = img.src; lbImg.alt = img.alt;
-      lbCap.textContent = fig.querySelector("figcaption").textContent;
-      lightbox.hidden = false;
+  if (joinForm && formSuccess) {
+    joinForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const name = (nameInput.value || '').trim();
+      const distance = (distanceSelect.value || '').trim();
+      const note = (messageInput.value || '').trim();
+      let valid = true;
+
+      if (!name) {
+        nameError.textContent = 'Please add your first name so we know who to say hi to.';
+        nameInput.setAttribute('aria-invalid', 'true');
+        nameInput.focus();
+        valid = false;
+      }
+
+      if (!distance) {
+        distanceError.textContent = 'Pick a starting distance (or choose "Not sure yet").';
+        distanceSelect.setAttribute('aria-invalid', 'true');
+        if (valid) distanceSelect.focus();
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      const lines = [
+        `Hey Hundred Mile Society! I'm ${name}.`,
+        `Thinking of joining the next Mile (${distance}).`
+      ];
+      if (note) {
+        lines.push(note);
+      }
+      lines.push('Looking forward to saying hi at the starting line.');
+
+      preparedGreeting = lines.join('\n');
+      previewMessage.textContent = preparedGreeting;
+
+      const subject = encodeURIComponent(`Hi from ${name} — Hundred Mile Society`);
+      const body = encodeURIComponent(preparedGreeting);
+      emailFallbackLink.href = `mailto:${HMS_EMAIL}?subject=${subject}&body=${body}`;
+
+      copyStatus.textContent = '';
+      joinForm.hidden = true;
+      formSuccess.hidden = false;
     });
-  });
-  function closeLb() { lightbox.hidden = true; }
-  document.getElementById("lightboxClose").addEventListener("click", closeLb);
-  lightbox.addEventListener("click", function (e) { if (e.target === lightbox) closeLb(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
 
-  // Reel wall — real thumbnails, original permalinks
-  var reels = [
-    ["reel1", "https://www.instagram.com/reel/Dg-gDpfIVh9/"],
-    ["reel2", "https://www.instagram.com/reel/Dg1jkfJBTwK/"],
-    ["reel3", "https://www.instagram.com/reel/Dg2TxsHIo1M/"],
-    ["reel4", "https://www.instagram.com/reel/Dg6fKeqo0iy/"],
-    ["reel5", "https://www.instagram.com/reel/Dg79TvjBju6/"],
-    ["reel6", "https://www.instagram.com/reel/Dg_g1zysjOJ/"]
-  ];
-  var wall = document.getElementById("reelWall");
-  reels.forEach(function (r) {
-    var a = document.createElement("a");
-    a.className = "reel-card reveal"; a.href = r[1]; a.target = "_blank"; a.rel = "noopener";
-    a.setAttribute("aria-label", "Watch this Hundred Mile Society reel on Instagram");
-    var img = document.createElement("img"); img.alt = "Hundred Mile Society reel thumbnail";
-    loadAsset(r[0]).then(function (src) { img.src = src; });
-    var play = document.createElement("span"); play.className = "play";
-    play.innerHTML = "<span>▶</span>";
-    a.appendChild(img); a.appendChild(play); wall.appendChild(a);
-    io.observe(a);
-  });
+    if (copyAndOpenWa) {
+      copyAndOpenWa.addEventListener('click', async () => {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext && preparedGreeting) {
+          try {
+            await navigator.clipboard.writeText(preparedGreeting);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        } else if (preparedGreeting) {
+          try {
+            const temp = document.createElement('textarea');
+            temp.value = preparedGreeting;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(temp);
+          } catch (_) {
+            copied = false;
+          }
+        }
 
-  // Locations tabs
-  var locations = [
-    ["Malad", "Miles 21–30 · happening now", "The current chapter. Mile 22 and Mile 23 ran through Malad West with 3K, 5K and 10K options. Next run: 23 December."],
-    ["Kandivali", "Mahaveer Nagar, Kandivali West", "Home of the 20 December Run & Masti — a beginner-friendly 3K/5K with games and brownies after."],
-    ["Borivali", "IC Colony · Chapter 01", "Where it began: Miles 1–10 and the incline sessions that gave the society its legs."],
-    ["Thakur Village", "Chapter 02 · Miles 11–20", "Ten Miles on the east side, plus mid-week sessions. It was a working day — they still showed up."],
-    ["Dahisar", "On the horizon", "The society moves Malad → Dahisar, chapter by chapter. Every new neighbourhood is a new starting line."]
-  ];
-  var locTabs = document.getElementById("locTabs");
-  var locPanel = document.getElementById("locPanel");
-  function showLoc(i) {
-    locTabs.querySelectorAll(".loc-tab").forEach(function (t, j) { t.classList.toggle("active", i === j); });
-    locPanel.innerHTML = "";
-    var h = document.createElement("h3"); h.textContent = locations[i][0] + " — " + locations[i][1];
-    var p = document.createElement("p"); p.textContent = locations[i][2];
-    locPanel.appendChild(h); locPanel.appendChild(p);
+        copyStatus.textContent = copied
+          ? 'Copied! Opening the WhatsApp community — paste your intro once you join.'
+          : 'Opening the WhatsApp community — feel free to copy the message above.';
+
+        window.open(WA_JOIN_URL, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    if (resetFormBtn) {
+      resetFormBtn.addEventListener('click', () => {
+        formSuccess.hidden = true;
+        joinForm.hidden = false;
+        copyStatus.textContent = '';
+        nameInput.focus();
+      });
+    }
   }
-  locations.forEach(function (loc, i) {
-    var b = document.createElement("button");
-    b.className = "loc-tab"; b.textContent = loc[0];
-    b.addEventListener("click", function () { showLoc(i); });
-    locTabs.appendChild(b);
-  });
-  showLoc(0);
 
-  // FAQ accordion
-  document.querySelectorAll(".acc-item").forEach(function (item) {
-    var btn = item.querySelector(".acc-btn");
-    var body = item.querySelector(".acc-body");
-    btn.addEventListener("click", function () {
-      var open = item.classList.toggle("open");
-      btn.setAttribute("aria-expanded", open);
-      body.style.maxHeight = open ? body.scrollHeight + "px" : "0";
-    });
-  });
+  /* ------------------------------------------------------------------------
+     10. Footer Year
+     ------------------------------------------------------------------------ */
+  const footerYear = document.getElementById('footerYear');
+  if (footerYear) {
+    footerYear.textContent = String(new Date().getFullYear());
+  }
 })();

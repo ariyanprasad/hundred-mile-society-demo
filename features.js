@@ -101,6 +101,11 @@
   const paceMainUnit = document.getElementById('paceMainUnit');
   const paceGroupBadge = document.getElementById('paceGroupBadge');
   const paceDetailLine = document.getElementById('paceDetailLine');
+  const paceSplits = document.getElementById('paceSplits');
+  const split3k = document.getElementById('split3k');
+  const split5k = document.getElementById('split5k');
+  const split10k = document.getElementById('split10k');
+  const paceGroupCards = Array.from(document.querySelectorAll('.pace-group-card'));
 
   let paceMode = '5'; // 'walk' | '5' | '10'
 
@@ -111,16 +116,24 @@
     return `${mins}:${String(secs).padStart(2, '0')}`;
   }
 
+  function highlightPaceGroup(key) {
+    paceGroupCards.forEach((card) => {
+      card.classList.toggle('is-match', card.dataset.paceGroup === key);
+    });
+  }
+
   function updatePace() {
     if (!paceMainVal || !paceGroupBadge || !paceDetailLine) return;
 
     if (paceMode === 'walk') {
       if (paceTimeFields) paceTimeFields.hidden = true;
+      if (paceSplits) paceSplits.hidden = true;
       paceMainVal.textContent = 'Walk';
       if (paceMainUnit) paceMainUnit.textContent = 'your own rhythm';
       paceGroupBadge.textContent = 'Easy · Walkers Welcome';
       paceDetailLine.textContent =
         'Start with the Walk or 3K walk-jog option. No timer needed — everyone shares the same starting line and finishes at the same circle.';
+      highlightPaceGroup('walk');
       return;
     }
 
@@ -131,11 +144,13 @@
     const totalSec = mins * 60 + secs;
 
     if (totalSec < distKm * 150) {
+      if (paceSplits) paceSplits.hidden = true;
       paceMainVal.textContent = '--:--';
       if (paceMainUnit) paceMainUnit.textContent = 'min / km';
       paceGroupBadge.textContent = 'Check your time';
       paceDetailLine.textContent =
         `Enter a realistic ${distKm}K time (for example ${distKm === 5 ? '25–45' : '50–90'} min), or tap "I walk" above.`;
+      highlightPaceGroup('');
       return;
     }
 
@@ -144,21 +159,31 @@
     paceMainVal.textContent = fmtPace(secPerKm);
     if (paceMainUnit) paceMainUnit.textContent = `min / km (${fmtPace(secPerMi)} / mi)`;
 
+    if (paceSplits) paceSplits.hidden = false;
+    if (split3k) split3k.textContent = fmtPace(secPerKm * 3);
+    if (split5k) split5k.textContent = fmtPace(secPerKm * 5);
+    if (split10k) split10k.textContent = fmtPace(secPerKm * 10);
+
     let badge = 'Easy Group';
+    let groupKey = 'easy';
     let copy = '';
     if (secPerKm >= 420) {
       badge = 'Easy Group · 3K / 5K';
+      groupKey = 'easy';
       copy = 'A relaxed, conversational pace. Great for 3K or a friendly 5K with walk breaks whenever you like.';
     } else if (secPerKm >= 345) {
       badge = 'Steady Group · 5K / 10K';
+      groupKey = 'steady';
       copy = 'Comfortable rhythmic effort — ideal for settling into a social 5K or building steadily toward the 10K option.';
     } else {
       badge = 'Strong Group · 5K / 10K';
+      groupKey = 'strong';
       copy = 'Brisk pace for experienced runners — still the same open road and zero pressure to race the morning.';
     }
 
     paceGroupBadge.textContent = badge;
     paceDetailLine.textContent = copy;
+    highlightPaceGroup(groupKey);
   }
 
   if (pacePresets.length > 0) {
@@ -200,7 +225,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Interactive Route Corridor (Malad -> Kandivali -> Borivali -> Dahisar)
+     6. North-South Movement Map Schematic (Dahisar / Borivali IC Colony / Kandivali Thakur Village / Malad)
      ------------------------------------------------------------------------ */
   const corridorBtns = Array.from(document.querySelectorAll('.corridor-btn'));
   const corridorStatus = document.getElementById('corridorStatus');
@@ -210,29 +235,33 @@
   const corridorNodes = Array.from(document.querySelectorAll('[data-corridor-node]'));
 
   const CORRIDOR_DATA = {
-    malad: {
-      x2: 68,
-      status: 'Active Chapter · Miles 21–30',
-      title: 'Malad — Where we are right now',
-      desc: 'Mile 21 brought runners together at Mindspace, Malad West, and Miles 22 & 23 were Malad West community runs with 3K / 5K / 10K options. Exact meeting points drop in WhatsApp before each run.'
-    },
-    kandivali: {
-      x2: 222,
-      status: 'North-West Corridor · Ahead',
-      title: 'Kandivali — Next stretch north',
-      desc: 'Part of our neighbourhood-by-neighbourhood journey from Malad to Dahisar. Dates and exact starting points will be posted in the WhatsApp community once scheduled — never invented in advance.'
+    dahisar: {
+      y1: 40,
+      y2: 284,
+      status: 'North Anchor · Corridor Horizon',
+      title: 'Dahisar — Northern stretch ahead',
+      desc: 'The northern anchor of our North-West Mumbai corridor map. Future chapter drops and exact meeting points are always announced in WhatsApp first — never invented ahead of time.'
     },
     borivali: {
-      x2: 378,
-      status: 'North-West Corridor · Ahead',
-      title: 'Borivali — Moving further north',
-      desc: 'Continuing along North-West Mumbai as chapters progress 10 Miles at a time. Show up to whichever Mile fits your calendar — no catch-up required.'
+      y1: 120,
+      y2: 284,
+      status: 'Chapter 01 · Miles 1–10',
+      title: 'Borivali · IC Colony — Incline sessions',
+      desc: 'Chapter 01 took root in IC Colony, Borivali — home to our early community rhythm and the Incline Hunt hill sessions. You don’t need Miles 1–10 to show up to the next Mile.'
     },
-    dahisar: {
-      x2: 532,
-      status: 'Corridor Horizon',
-      title: 'Dahisar — Current journey destination',
-      desc: 'The northern anchor of our Malad → Dahisar corridor map. Follow @hundredmilesociety and join the WhatsApp community to watch each chapter unfold.'
+    kandivali: {
+      y1: 120,
+      y2: 202,
+      status: 'Chapter 02 · Miles 11–20',
+      title: 'Kandivali · Thakur Village (East Side)',
+      desc: 'Chapter 02 moved into Thakur Village on the east side of Kandivali — adding midweek sessions, returning runners, and new friends walking up solo.'
+    },
+    malad: {
+      y1: 120,
+      y2: 284,
+      status: 'Active Chapter · Miles 21–30',
+      title: 'Malad — Active Chapter Right Now',
+      desc: 'Mile 21 brought runners together at Mindspace, Malad West, and Miles 22 & 23 were Malad West community runs with 3K / 5K / 10K options. Exact meeting points drop in WhatsApp before each run.'
     }
   };
 
@@ -250,11 +279,12 @@
       const active = node.dataset.corridorNode === key;
       node.setAttribute('fill', active ? '#C8F542' : '#191C17');
       node.setAttribute('stroke', active ? '#0A0B0A' : '#C8F542');
-      node.setAttribute('r', active ? '10' : '7');
+      node.setAttribute('r', active ? '11' : '8');
     });
 
     if (corridorLineFill) {
-      corridorLineFill.setAttribute('x2', String(data.x2));
+      corridorLineFill.setAttribute('y1', String(data.y1));
+      corridorLineFill.setAttribute('y2', String(data.y2));
     }
     if (corridorStatus) corridorStatus.textContent = data.status;
     if (corridorTitle) corridorTitle.textContent = data.title;
@@ -268,6 +298,116 @@
     node.style.cursor = 'pointer';
     node.addEventListener('click', () => selectCorridor(node.dataset.corridorNode));
   });
+
+  /* ------------------------------------------------------------------------
+     6b. Live Month Events Calendar Widget (current month, today highlighted, zero fake run dates)
+     ------------------------------------------------------------------------ */
+  const calGrid = document.getElementById('calGrid');
+  const calMonthTitle = document.getElementById('calMonthTitle');
+  const calPrev = document.getElementById('calPrev');
+  const calNext = document.getElementById('calNext');
+  const calTodayBtn = document.getElementById('calTodayBtn');
+  const calStatus = document.getElementById('calStatus');
+
+  if (calGrid && calMonthTitle) {
+    const nowDate = new Date();
+    const todayY = nowDate.getFullYear();
+    const todayM = nowDate.getMonth();
+    const todayD = nowDate.getDate();
+
+    let viewYear = todayY;
+    let viewMonth = todayM;
+
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+
+    function renderCalendar() {
+      calMonthTitle.textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+      calGrid.innerHTML = '';
+
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      // Convert JS Sun=0..Sat=6 to Mon=0..Sun=6
+      const leadBlanks = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < leadBlanks; i += 1) {
+        const blank = document.createElement('div');
+        blank.className = 'cal-cell cal-cell--empty';
+        blank.setAttribute('aria-hidden', 'true');
+        calGrid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const cellDate = new Date(viewYear, viewMonth, day);
+        const dow = cellDate.getDay();
+        const isWeekend = dow === 0 || dow === 6;
+        const isToday = viewYear === todayY && viewMonth === todayM && day === todayD;
+
+        const cell = document.createElement('div');
+        cell.className = 'cal-cell';
+        cell.setAttribute('role', 'gridcell');
+        if (isWeekend) cell.classList.add('cal-cell--weekend');
+        if (isToday) {
+          cell.classList.add('cal-cell--today');
+          cell.setAttribute('aria-current', 'date');
+        }
+
+        const num = document.createElement('span');
+        num.textContent = String(day);
+        cell.appendChild(num);
+
+        if (isToday) {
+          const tag = document.createElement('span');
+          tag.className = 'cal-cell-tag';
+          tag.textContent = 'Today';
+          cell.appendChild(tag);
+        }
+
+        calGrid.appendChild(cell);
+      }
+
+      if (calStatus) {
+        const isCurrentMonth = viewYear === todayY && viewMonth === todayM;
+        calStatus.textContent = isCurrentMonth
+          ? `Today is ${todayD} ${MONTH_NAMES[todayM]} ${todayY}. No hardcoded run dates here — next Mile drops on WhatsApp first.`
+          : `Viewing ${MONTH_NAMES[viewMonth]} ${viewYear}. Official runs and café/trek dates are posted on WhatsApp first.`;
+      }
+    }
+
+    if (calPrev) {
+      calPrev.addEventListener('click', () => {
+        viewMonth -= 1;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear -= 1;
+        }
+        renderCalendar();
+      });
+    }
+
+    if (calNext) {
+      calNext.addEventListener('click', () => {
+        viewMonth += 1;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear += 1;
+        }
+        renderCalendar();
+      });
+    }
+
+    if (calTodayBtn) {
+      calTodayBtn.addEventListener('click', () => {
+        viewYear = todayY;
+        viewMonth = todayM;
+        renderCalendar();
+      });
+    }
+
+    renderCalendar();
+  }
 
   /* ------------------------------------------------------------------------
      7. Countdown to Karun's Nov 2027 100-Mile Ambition (IO-gated ticks)
@@ -402,15 +542,17 @@
     { label: 'Home & Hero', group: 'Section', href: `${BASE}index.html#top`, keywords: 'start top hero' },
     { label: 'At a Glance (Bento Facts)', group: 'Section', href: `${BASE}index.html#bento`, keywords: 'stats numbers 100mi 35kg' },
     { label: 'Philosophy', group: 'Section', href: `${BASE}index.html#philosophy`, keywords: 'strangers ethos beginners' },
-    { label: 'Chapter Explorer (Miles 21–30)', group: 'Section', href: `${BASE}index.html#chapters`, keywords: 'malad miles chapter' },
+    { label: 'Chapter Explorer (IC Colony / Thakur Village / Malad)', group: 'Section', href: `${BASE}index.html#chapters`, keywords: 'ic colony borivali thakur village malad miles chapter' },
+    { label: 'Signature Experiences (6 formats)', group: 'Section', href: `${BASE}index.html#experiences`, keywords: 'incline hunt halloween chimi garbett trek food cafe challenges' },
+    { label: 'Events Calendar (Current Month)', group: 'Section', href: `${BASE}index.html#events-calendar`, keywords: 'calendar month schedule dates next run' },
     { label: 'First-Run Finder', group: 'Tool', href: `${BASE}index.html#finder`, keywords: 'distance quiz beginner 3k 5k 10k' },
-    { label: 'Pace-Group Calculator', group: 'Tool', href: `${BASE}index.html#pace`, keywords: 'pace time calculator easy steady strong walk' },
+    { label: 'Pace-Group Calculator & Splits', group: 'Tool', href: `${BASE}index.html#pace`, keywords: 'pace time calculator easy steady strong walk splits' },
     { label: 'Formats (Run / Social / Trek / Fitness)', group: 'Section', href: `${BASE}index.html#formats`, keywords: 'cafe trek conditioning' },
     { label: 'Same Banner · Two Worlds Slider', group: 'Section', href: `${BASE}index.html#moments`, keywords: 'before after slider compare' },
     { label: 'Photo Gallery', group: 'Section', href: `${BASE}index.html#gallery`, keywords: 'photos marquee faces' },
     { label: 'Reels & Instagram Wall', group: 'Section', href: `${BASE}index.html#reels`, keywords: 'instagram videos reels' },
     { label: 'Founder Story (Karun · 35 kg)', group: 'Section', href: `${BASE}index.html#founder`, keywords: 'karun aranakkal ultramarathon' },
-    { label: 'Route Corridor (Malad → Dahisar)', group: 'Section', href: `${BASE}index.html#journey`, keywords: 'map route kandivali borivali dahisar' },
+    { label: 'Movement Map (Dahisar ↔ Malad)', group: 'Section', href: `${BASE}index.html#journey`, keywords: 'map route ic colony borivali thakur village kandivali malad dahisar north south' },
     { label: 'Countdown to Nov 2027 (100 mi)', group: 'Section', href: `${BASE}index.html#countdown`, keywords: 'goal timer ambition 2027' },
     { label: 'FAQ', group: 'Section', href: `${BASE}index.html#faq`, keywords: 'questions cost free gear' },
     { label: 'Join / RSVP + Calendar (.ics)', group: 'Action', href: `${BASE}index.html#join`, keywords: 'rsvp form whatsapp calendar' },
@@ -423,6 +565,7 @@
     { label: 'Beyond Sunday: Treks, Cafés & Conditioning', group: 'Blog', href: `${BASE}blogs/beyond-sunday-treks-cafes-conditioning.html`, keywords: 'guides trek cafe strength' },
 
     { label: 'Join WhatsApp Community', group: 'External', href: 'https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI', external: true, keywords: 'whatsapp join group' },
+    { label: 'Follow WhatsApp Channel', group: 'External', href: 'https://whatsapp.com/channel/0029VbCa3HE2ZjCjYquxgN3s', external: true, keywords: 'whatsapp channel updates official' },
     { label: 'Open @hundredmilesociety on Instagram', group: 'External', href: 'https://www.instagram.com/hundredmilesociety/', external: true, keywords: 'instagram ig' },
     { label: 'Play "Zinda" vibe on YouTube', group: 'External', href: 'https://www.youtube.com/results?search_query=Zinda+Bhaag+Milkha+Bhaag+official', external: true, keywords: 'music song zinda youtube' },
     { label: 'Email hundredmilesociety@gmail.com', group: 'External', href: 'mailto:hundredmilesociety@gmail.com', external: true, keywords: 'email contact' }

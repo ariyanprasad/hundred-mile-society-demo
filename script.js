@@ -72,6 +72,46 @@
     lfo.connect(lfoGain);
     lfoGain.connect(filter.frequency);
     lfo.start();
+    // Original copyright-free running beat (~152 BPM cadence pulse),
+    // generated live with Web Audio — no sampled/copyrighted music.
+    const beatGain = ctx.createGain();
+    beatGain.gain.setValueAtTime(0.5, ctx.currentTime);
+    beatGain.connect(master);
+    const stepDur = 60 / 152 / 2; // eighth notes at running cadence
+    const bassNotes = [110, 110, 130.81, 110, 98, 98, 146.83, 164.81];
+    let step = 0;
+    let nextTime = ctx.currentTime + 0.1;
+    function scheduleBeat() {
+      while (nextTime < ctx.currentTime + 0.35) {
+        const t = nextTime;
+        if (step % 2 === 0) { // footfall kick on the beat
+          const kick = ctx.createOscillator(); const kg = ctx.createGain();
+          kick.type = 'sine';
+          kick.frequency.setValueAtTime(150, t);
+          kick.frequency.exponentialRampToValueAtTime(48, t + 0.11);
+          kg.gain.setValueAtTime(0.55, t);
+          kg.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          kick.connect(kg); kg.connect(beatGain); kick.start(t); kick.stop(t + 0.15);
+        } else { // soft breath/hat offbeat
+          const hat = ctx.createOscillator(); const hg = ctx.createGain();
+          hat.type = 'triangle'; hat.frequency.setValueAtTime(5200, t);
+          hg.gain.setValueAtTime(0.035, t);
+          hg.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+          hat.connect(hg); hg.connect(beatGain); hat.start(t); hat.stop(t + 0.05);
+        }
+        if (step % 4 === 0) { // driving bass note
+          const bass = ctx.createOscillator(); const bg = ctx.createGain();
+          bass.type = 'triangle';
+          bass.frequency.setValueAtTime(bassNotes[(step / 4) % bassNotes.length], t);
+          bg.gain.setValueAtTime(0.16, t);
+          bg.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 3.4);
+          bass.connect(bg); bg.connect(beatGain); bass.start(t); bass.stop(t + stepDur * 3.6);
+        }
+        step += 1; nextTime += stepDur;
+      }
+    }
+    scheduleBeat();
+    setInterval(scheduleBeat, 120);
   }
 
   function playTapSfx() {

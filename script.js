@@ -262,13 +262,43 @@
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
     );
 
     revealItems.forEach((el) => observer.observe(el));
 
     // Safety fallback for fast jumps or short viewports
-    window.setTimeout(revealAll, 2400);
+    window.setTimeout(revealAll, 1600);
+  }
+
+  /* ------------------------------------------------------------------------
+     4b. Pause Off-Screen Marquee Lanes (performance only — no pause button)
+     ------------------------------------------------------------------------ */
+  const marqueeWrap = document.querySelector('.marquee-wrap');
+  if (marqueeWrap && !prefersReducedMotion) {
+    let marqueeInView = false;
+
+    const syncMarqueePlayState = () => {
+      marqueeWrap.classList.toggle('is-paused', !marqueeInView || document.hidden);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const marqueeObs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            marqueeInView = entry.isIntersecting;
+            syncMarqueePlayState();
+          });
+        },
+        { rootMargin: '120px 0px' }
+      );
+      marqueeObs.observe(marqueeWrap);
+    } else {
+      marqueeInView = true;
+    }
+
+    document.addEventListener('visibilitychange', syncMarqueePlayState);
+    syncMarqueePlayState();
   }
 
   /* ------------------------------------------------------------------------

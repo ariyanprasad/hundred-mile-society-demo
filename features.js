@@ -1,0 +1,725 @@
+/* ==========================================================================
+   Hundred Mile Society — Update 2 Modern Features & Blog Enhancements
+   Clean vanilla JS · Zero external dependencies · Reduced-motion safe
+   Never touches the Pixabay track inside script.js.
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const isBlogDir = /\/blogs(\/|$)/.test(window.location.pathname);
+  const BASE = isBlogDir ? '../' : '';
+
+  /* ------------------------------------------------------------------------
+     1. Oversized Kinetic Hero Words (transform/opacity on scroll, rAF gated)
+     ------------------------------------------------------------------------ */
+  const kineticLines = Array.from(document.querySelectorAll('.hero-kinetic-line'));
+  const heroSection = document.querySelector('.hero');
+
+  if (kineticLines.length > 0 && heroSection && !prefersReducedMotion) {
+    let ticking = false;
+
+    const updateKinetic = () => {
+      ticking = false;
+      const rect = heroSection.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      const progress = Math.max(-1, Math.min(1, -rect.top / Math.max(rect.height, 1)));
+      kineticLines.forEach((line, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        const shiftX = progress * 54 * dir;
+        const opacity = 0.72 - Math.abs(progress) * 0.25;
+        line.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+        line.style.opacity = opacity.toFixed(2);
+      });
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateKinetic);
+      }
+    }, { passive: true });
+    updateKinetic();
+  }
+
+  /* ------------------------------------------------------------------------
+     2. Kinetic Slogan Marquee — pause when off-screen via IntersectionObserver
+     ------------------------------------------------------------------------ */
+  const sloganBand = document.querySelector('.slogan-band');
+  if (sloganBand && !prefersReducedMotion && 'IntersectionObserver' in window) {
+    let inView = false;
+    const syncSlogan = () => {
+      sloganBand.classList.toggle('is-paused', !inView || document.hidden);
+    };
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        inView = entry.isIntersecting;
+        syncSlogan();
+      });
+    }, { rootMargin: '80px 0px' });
+    obs.observe(sloganBand);
+    document.addEventListener('visibilitychange', syncSlogan);
+    syncSlogan();
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Cursor Spotlight Borders & Subtle Magnetic Primary Buttons (Desktop)
+     ------------------------------------------------------------------------ */
+  if (finePointer && !prefersReducedMotion) {
+    document.querySelectorAll('.spotlight-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      }, { passive: true });
+    });
+
+    document.querySelectorAll('.btn-primary').forEach((btn) => {
+      if (btn.closest('.mobile-join-bar')) return;
+      btn.addEventListener('pointermove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width - 0.5;
+        const relY = (e.clientY - rect.top) / rect.height - 0.5;
+        btn.style.transform = `translate3d(${(relX * 8).toFixed(1)}px, ${(relY * 5 - 1).toFixed(1)}px, 0)`;
+      }, { passive: true });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Pace-Group Calculator (5K / 10K / I walk -> honest min/km + HMS group)
+     ------------------------------------------------------------------------ */
+  const pacePresets = Array.from(document.querySelectorAll('.pace-preset'));
+  const paceTimeFields = document.getElementById('paceTimeFields');
+  const paceMinInput = document.getElementById('paceMin');
+  const paceSecInput = document.getElementById('paceSec');
+  const paceMainVal = document.getElementById('paceMainVal');
+  const paceMainUnit = document.getElementById('paceMainUnit');
+  const paceGroupBadge = document.getElementById('paceGroupBadge');
+  const paceDetailLine = document.getElementById('paceDetailLine');
+
+  let paceMode = '5'; // 'walk' | '5' | '10'
+
+  function fmtPace(secondsPerUnit) {
+    const mins = Math.floor(secondsPerUnit / 60);
+    const secs = Math.round(secondsPerUnit % 60);
+    if (secs === 60) return `${mins + 1}:00`;
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function updatePace() {
+    if (!paceMainVal || !paceGroupBadge || !paceDetailLine) return;
+
+    if (paceMode === 'walk') {
+      if (paceTimeFields) paceTimeFields.hidden = true;
+      paceMainVal.textContent = 'Walk';
+      if (paceMainUnit) paceMainUnit.textContent = 'your own rhythm';
+      paceGroupBadge.textContent = 'Easy · Walkers Welcome';
+      paceDetailLine.textContent =
+        'Start with the Walk or 3K walk-jog option. No timer needed — everyone shares the same starting line and finishes at the same circle.';
+      return;
+    }
+
+    if (paceTimeFields) paceTimeFields.hidden = false;
+    const distKm = Number(paceMode);
+    const mins = Math.max(0, Number(paceMinInput ? paceMinInput.value : 30) || 0);
+    const secs = Math.max(0, Math.min(59, Number(paceSecInput ? paceSecInput.value : 0) || 0));
+    const totalSec = mins * 60 + secs;
+
+    if (totalSec < distKm * 150) {
+      paceMainVal.textContent = '--:--';
+      if (paceMainUnit) paceMainUnit.textContent = 'min / km';
+      paceGroupBadge.textContent = 'Check your time';
+      paceDetailLine.textContent =
+        `Enter a realistic ${distKm}K time (for example ${distKm === 5 ? '25–45' : '50–90'} min), or tap "I walk" above.`;
+      return;
+    }
+
+    const secPerKm = totalSec / distKm;
+    const secPerMi = secPerKm * 1.60934;
+    paceMainVal.textContent = fmtPace(secPerKm);
+    if (paceMainUnit) paceMainUnit.textContent = `min / km (${fmtPace(secPerMi)} / mi)`;
+
+    let badge = 'Easy Group';
+    let copy = '';
+    if (secPerKm >= 420) {
+      badge = 'Easy Group · 3K / 5K';
+      copy = 'A relaxed, conversational pace. Great for 3K or a friendly 5K with walk breaks whenever you like.';
+    } else if (secPerKm >= 345) {
+      badge = 'Steady Group · 5K / 10K';
+      copy = 'Comfortable rhythmic effort — ideal for settling into a social 5K or building steadily toward the 10K option.';
+    } else {
+      badge = 'Strong Group · 5K / 10K';
+      copy = 'Brisk pace for experienced runners — still the same open road and zero pressure to race the morning.';
+    }
+
+    paceGroupBadge.textContent = badge;
+    paceDetailLine.textContent = copy;
+  }
+
+  if (pacePresets.length > 0) {
+    pacePresets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        paceMode = btn.dataset.dist || '5';
+        pacePresets.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-selected', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        if (paceMode === '5' && paceMinInput && Number(paceMinInput.value) > 55) {
+          paceMinInput.value = '30';
+          if (paceSecInput) paceSecInput.value = '00';
+        } else if (paceMode === '10' && paceMinInput && Number(paceMinInput.value) < 40) {
+          paceMinInput.value = '60';
+          if (paceSecInput) paceSecInput.value = '00';
+        }
+        updatePace();
+      });
+    });
+
+    if (paceMinInput) paceMinInput.addEventListener('input', updatePace);
+    if (paceSecInput) paceSecInput.addEventListener('input', updatePace);
+    updatePace();
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Honest Community Before/After Slider (City Road vs Sunrise Trek)
+     ------------------------------------------------------------------------ */
+  const compareFrame = document.getElementById('compareFrame');
+  const compareRange = document.getElementById('compareRange');
+  if (compareFrame && compareRange) {
+    const syncCompare = () => {
+      compareFrame.style.setProperty('--pos', `${compareRange.value}%`);
+    };
+    compareRange.addEventListener('input', syncCompare);
+    syncCompare();
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Interactive Route Corridor (Malad -> Kandivali -> Borivali -> Dahisar)
+     ------------------------------------------------------------------------ */
+  const corridorBtns = Array.from(document.querySelectorAll('.corridor-btn'));
+  const corridorStatus = document.getElementById('corridorStatus');
+  const corridorTitle = document.getElementById('corridorTitle');
+  const corridorDesc = document.getElementById('corridorDesc');
+  const corridorLineFill = document.getElementById('corridorLineFill');
+  const corridorNodes = Array.from(document.querySelectorAll('[data-corridor-node]'));
+
+  const CORRIDOR_DATA = {
+    malad: {
+      x2: 68,
+      status: 'Active Chapter · Miles 21–30',
+      title: 'Malad — Where we are right now',
+      desc: 'Mile 21 brought runners together at Mindspace, Malad West, and Miles 22 & 23 were Malad West community runs with 3K / 5K / 10K options. Exact meeting points drop in WhatsApp before each run.'
+    },
+    kandivali: {
+      x2: 222,
+      status: 'North-West Corridor · Ahead',
+      title: 'Kandivali — Next stretch north',
+      desc: 'Part of our neighbourhood-by-neighbourhood journey from Malad to Dahisar. Dates and exact starting points will be posted in the WhatsApp community once scheduled — never invented in advance.'
+    },
+    borivali: {
+      x2: 378,
+      status: 'North-West Corridor · Ahead',
+      title: 'Borivali — Moving further north',
+      desc: 'Continuing along North-West Mumbai as chapters progress 10 Miles at a time. Show up to whichever Mile fits your calendar — no catch-up required.'
+    },
+    dahisar: {
+      x2: 532,
+      status: 'Corridor Horizon',
+      title: 'Dahisar — Current journey destination',
+      desc: 'The northern anchor of our Malad → Dahisar corridor map. Follow @hundredmilesociety and join the WhatsApp community to watch each chapter unfold.'
+    }
+  };
+
+  function selectCorridor(key) {
+    const data = CORRIDOR_DATA[key];
+    if (!data) return;
+
+    corridorBtns.forEach((btn) => {
+      const active = btn.dataset.stop === key;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    corridorNodes.forEach((node) => {
+      const active = node.dataset.corridorNode === key;
+      node.setAttribute('fill', active ? '#C8F542' : '#191C17');
+      node.setAttribute('stroke', active ? '#0A0B0A' : '#C8F542');
+      node.setAttribute('r', active ? '10' : '7');
+    });
+
+    if (corridorLineFill) {
+      corridorLineFill.setAttribute('x2', String(data.x2));
+    }
+    if (corridorStatus) corridorStatus.textContent = data.status;
+    if (corridorTitle) corridorTitle.textContent = data.title;
+    if (corridorDesc) corridorDesc.textContent = data.desc;
+  }
+
+  corridorBtns.forEach((btn) => {
+    btn.addEventListener('click', () => selectCorridor(btn.dataset.stop));
+  });
+  corridorNodes.forEach((node) => {
+    node.style.cursor = 'pointer';
+    node.addEventListener('click', () => selectCorridor(node.dataset.corridorNode));
+  });
+
+  /* ------------------------------------------------------------------------
+     7. Countdown to Karun's Nov 2027 100-Mile Ambition (IO-gated ticks)
+     ------------------------------------------------------------------------ */
+  const countdownEl = document.getElementById('nov2027Countdown');
+  if (countdownEl) {
+    const cdDays = document.getElementById('cdDays');
+    const cdHours = document.getElementById('cdHours');
+    const cdMins = document.getElementById('cdMins');
+    const cdSecs = document.getElementById('cdSecs');
+    const targetMs = new Date('2027-11-01T00:00:00+05:30').getTime();
+    let timerId = null;
+
+    const renderCountdown = () => {
+      const diff = Math.max(0, targetMs - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      if (cdDays) cdDays.textContent = String(days);
+      if (cdHours) cdHours.textContent = String(hours).padStart(2, '0');
+      if (cdMins) cdMins.textContent = String(mins).padStart(2, '0');
+      if (cdSecs) cdSecs.textContent = String(secs).padStart(2, '0');
+    };
+
+    renderCountdown();
+
+    const startTick = () => {
+      if (timerId !== null || document.hidden) return;
+      renderCountdown();
+      timerId = window.setInterval(renderCountdown, 1000);
+    };
+
+    const stopTick = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      let visible = false;
+      const cdObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          visible = entry.isIntersecting;
+          if (visible && !document.hidden) startTick();
+          else stopTick();
+        });
+      });
+      cdObs.observe(countdownEl);
+      document.addEventListener('visibilitychange', () => {
+        if (visible && !document.hidden) startTick();
+        else stopTick();
+      });
+    } else {
+      startTick();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     8. One-Click .ics Calendar Reminder Download (User-Chosen Date ONLY)
+     ------------------------------------------------------------------------ */
+  const icsBtn = document.getElementById('downloadIcsBtn');
+  const rsvpDate = document.getElementById('rsvpDate');
+  const rsvpTime = document.getElementById('rsvpTime');
+  const icsStatus = document.getElementById('icsStatus');
+  const userNameEl = document.getElementById('userName');
+  const userDistEl = document.getElementById('userDistance');
+
+  if (icsBtn && rsvpDate) {
+    icsBtn.addEventListener('click', () => {
+      const dateVal = (rsvpDate.value || '').trim();
+      if (!dateVal) {
+        if (icsStatus) {
+          icsStatus.textContent = 'Pick the run date announced on WhatsApp first, then tap Add to Calendar.';
+        }
+        rsvpDate.focus();
+        return;
+      }
+
+      const [yr, mo, dy] = dateVal.split('-').map(Number);
+      const timeVal = (rsvpTime && rsvpTime.value ? rsvpTime.value.trim() : '') || '06:00';
+      const [hr, mn] = timeVal.split(':').map(Number);
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const startLocal = new Date(yr, mo - 1, dy, hr, mn, 0);
+      const endLocal = new Date(startLocal.getTime() + 90 * 60 * 1000);
+      const fmtLocal = (d) =>
+        `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+
+      const name = userNameEl && userNameEl.value.trim() ? userNameEl.value.trim() : 'Runner';
+      const dist = userDistEl && userDistEl.value.trim() ? userDistEl.value.trim() : '3K / 5K / 10K';
+      const uid = `hms-${Date.now()}@hundredmilesociety`;
+
+      const icsLines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Hundred Mile Society//Mumbai Community Run//EN',
+        'CALSCALE:GREGORIAN',
+        'BEGIN:VEVENT',
+        `UID:${uid}`,
+        `DTSTAMP:${fmtLocal(new Date())}`,
+        `DTSTART:${fmtLocal(startLocal)}`,
+        `DTEND:${fmtLocal(endLocal)}`,
+        `SUMMARY:Hundred Mile Society Run (${dist})`,
+        `DESCRIPTION:Personal reminder for ${name}. Check the HMS WhatsApp community for the exact meeting point: https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI`,
+        'LOCATION:Check WhatsApp community for exact Malad-Dahisar meeting point',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsLines], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hms-run-reminder-${dateVal}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (icsStatus) {
+        icsStatus.textContent = `Downloaded reminder for ${dateVal} at ${timeVal}. Verify exact meeting point in WhatsApp.`;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Command Palette (Cmd/Ctrl+K) — Works on Homepage & All Blog Pages
+     ------------------------------------------------------------------------ */
+  const COMMANDS = [
+    { label: 'Home & Hero', group: 'Section', href: `${BASE}index.html#top`, keywords: 'start top hero' },
+    { label: 'At a Glance (Bento Facts)', group: 'Section', href: `${BASE}index.html#bento`, keywords: 'stats numbers 100mi 35kg' },
+    { label: 'Philosophy', group: 'Section', href: `${BASE}index.html#philosophy`, keywords: 'strangers ethos beginners' },
+    { label: 'Chapter Explorer (Miles 21–30)', group: 'Section', href: `${BASE}index.html#chapters`, keywords: 'malad miles chapter' },
+    { label: 'First-Run Finder', group: 'Tool', href: `${BASE}index.html#finder`, keywords: 'distance quiz beginner 3k 5k 10k' },
+    { label: 'Pace-Group Calculator', group: 'Tool', href: `${BASE}index.html#pace`, keywords: 'pace time calculator easy steady strong walk' },
+    { label: 'Formats (Run / Social / Trek / Fitness)', group: 'Section', href: `${BASE}index.html#formats`, keywords: 'cafe trek conditioning' },
+    { label: 'Same Banner · Two Worlds Slider', group: 'Section', href: `${BASE}index.html#moments`, keywords: 'before after slider compare' },
+    { label: 'Photo Gallery', group: 'Section', href: `${BASE}index.html#gallery`, keywords: 'photos marquee faces' },
+    { label: 'Reels & Instagram Wall', group: 'Section', href: `${BASE}index.html#reels`, keywords: 'instagram videos reels' },
+    { label: 'Founder Story (Karun · 35 kg)', group: 'Section', href: `${BASE}index.html#founder`, keywords: 'karun aranakkal ultramarathon' },
+    { label: 'Route Corridor (Malad → Dahisar)', group: 'Section', href: `${BASE}index.html#journey`, keywords: 'map route kandivali borivali dahisar' },
+    { label: 'Countdown to Nov 2027 (100 mi)', group: 'Section', href: `${BASE}index.html#countdown`, keywords: 'goal timer ambition 2027' },
+    { label: 'FAQ', group: 'Section', href: `${BASE}index.html#faq`, keywords: 'questions cost free gear' },
+    { label: 'Join / RSVP + Calendar (.ics)', group: 'Action', href: `${BASE}index.html#join`, keywords: 'rsvp form whatsapp calendar' },
+
+    { label: 'All Stories & Field Notes', group: 'Blog', href: `${BASE}blogs/index.html`, keywords: 'blog stories articles' },
+    { label: 'Inside the Malad Chapter: Miles 22 & 23', group: 'Blog', href: `${BASE}blogs/malad-chapter-miles-22-23.html`, keywords: 'chapters malad 22 23' },
+    { label: '35 kg Lost & One 100-Mile Horizon', group: 'Blog', href: `${BASE}blogs/why-hms-started-karun-35kg.html`, keywords: 'founder karun weight loss' },
+    { label: 'Your First Mile: Showing Up Alone', group: 'Blog', href: `${BASE}blogs/first-mile-beginner-guide.html`, keywords: 'guides beginner solo first' },
+    { label: 'How Running Helps Your Body', group: 'Blog', href: `${BASE}blogs/how-running-helps-your-body.html`, keywords: 'body mind health sleep heart mood' },
+    { label: 'Beyond Sunday: Treks, Cafés & Conditioning', group: 'Blog', href: `${BASE}blogs/beyond-sunday-treks-cafes-conditioning.html`, keywords: 'guides trek cafe strength' },
+
+    { label: 'Join WhatsApp Community', group: 'External', href: 'https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI', external: true, keywords: 'whatsapp join group' },
+    { label: 'Open @hundredmilesociety on Instagram', group: 'External', href: 'https://www.instagram.com/hundredmilesociety/', external: true, keywords: 'instagram ig' },
+    { label: 'Play "Zinda" vibe on YouTube', group: 'External', href: 'https://www.youtube.com/results?search_query=Zinda+Bhaag+Milkha+Bhaag+official', external: true, keywords: 'music song zinda youtube' },
+    { label: 'Email hundredmilesociety@gmail.com', group: 'External', href: 'mailto:hundredmilesociety@gmail.com', external: true, keywords: 'email contact' }
+  ];
+
+  let cmdkBackdrop = null;
+  let cmdkInput = null;
+  let cmdkList = null;
+  let cmdkMatches = [];
+  let cmdkActiveIdx = 0;
+
+  function ensureCmdk() {
+    if (cmdkBackdrop) return;
+    cmdkBackdrop = document.createElement('div');
+    cmdkBackdrop.className = 'cmdk-backdrop';
+    cmdkBackdrop.hidden = true;
+    cmdkBackdrop.setAttribute('role', 'dialog');
+    cmdkBackdrop.setAttribute('aria-modal', 'true');
+    cmdkBackdrop.setAttribute('aria-label', 'Quick search and navigation');
+
+    cmdkBackdrop.innerHTML = `
+      <div class="cmdk-dialog">
+        <div class="cmdk-input-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input type="text" class="cmdk-input" id="cmdkInput" placeholder="Jump to a section, tool, or story..." autocomplete="off" aria-label="Search sections and stories" />
+          <button type="button" class="cmdk-close" id="cmdkClose">ESC</button>
+        </div>
+        <div class="cmdk-list" id="cmdkList" role="listbox"></div>
+        <div class="cmdk-foot">
+          <span>↑↓ Navigate · Enter Open</span>
+          <span>Cmd/Ctrl+K anywhere</span>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(cmdkBackdrop);
+
+    cmdkInput = cmdkBackdrop.querySelector('#cmdkInput');
+    cmdkList = cmdkBackdrop.querySelector('#cmdkList');
+    const closeBtn = cmdkBackdrop.querySelector('#cmdkClose');
+
+    closeBtn.addEventListener('click', closeCmdk);
+    cmdkBackdrop.addEventListener('click', (e) => {
+      if (e.target === cmdkBackdrop) closeCmdk();
+    });
+    cmdkInput.addEventListener('input', () => {
+      cmdkActiveIdx = 0;
+      renderCmdk(cmdkInput.value);
+    });
+    cmdkInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (cmdkMatches.length) {
+          cmdkActiveIdx = (cmdkActiveIdx + 1) % cmdkMatches.length;
+          renderCmdkActive();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (cmdkMatches.length) {
+          cmdkActiveIdx = (cmdkActiveIdx - 1 + cmdkMatches.length) % cmdkMatches.length;
+          renderCmdkActive();
+        }
+      } else if (e.key === 'Enter' && cmdkMatches[cmdkActiveIdx]) {
+        e.preventDefault();
+        runCommand(cmdkMatches[cmdkActiveIdx]);
+      }
+    });
+  }
+
+  function renderCmdkActive() {
+    if (!cmdkList) return;
+    cmdkList.querySelectorAll('.cmdk-item').forEach((el, idx) => {
+      const active = idx === cmdkActiveIdx;
+      el.classList.toggle('is-active', active);
+      if (active) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function runCommand(cmd) {
+    closeCmdk();
+    if (cmd.external) {
+      if (cmd.href.startsWith('mailto:')) {
+        window.location.href = cmd.href;
+      } else {
+        window.open(cmd.href, '_blank', 'noopener,noreferrer');
+      }
+      return;
+    }
+    window.location.href = cmd.href;
+  }
+
+  function renderCmdk(query) {
+    if (!cmdkList) return;
+    const q = (query || '').trim().toLowerCase();
+    cmdkMatches = q
+      ? COMMANDS.filter((c) => `${c.label} ${c.group} ${c.keywords}`.toLowerCase().includes(q))
+      : COMMANDS;
+
+    cmdkList.innerHTML = '';
+    if (cmdkMatches.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'cmdk-empty';
+      empty.textContent = `No matches for "${query}". Try "pace", "malad", or "body".`;
+      cmdkList.appendChild(empty);
+      return;
+    }
+
+    cmdkMatches.forEach((cmd, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `cmdk-item${idx === cmdkActiveIdx ? ' is-active' : ''}`;
+      btn.setAttribute('role', 'option');
+
+      const lbl = document.createElement('span');
+      lbl.textContent = cmd.label;
+      const grp = document.createElement('span');
+      grp.className = 'cmdk-item-group';
+      grp.textContent = cmd.group;
+
+      btn.appendChild(lbl);
+      btn.appendChild(grp);
+      btn.addEventListener('click', () => runCommand(cmd));
+      cmdkList.appendChild(btn);
+    });
+  }
+
+  function openCmdk() {
+    ensureCmdk();
+    cmdkBackdrop.hidden = false;
+    cmdkActiveIdx = 0;
+    cmdkInput.value = '';
+    renderCmdk('');
+    window.requestAnimationFrame(() => cmdkInput.focus());
+  }
+
+  function closeCmdk() {
+    if (cmdkBackdrop) cmdkBackdrop.hidden = true;
+  }
+
+  document.querySelectorAll('[data-open-cmdk]').forEach((btn) => {
+    btn.addEventListener('click', openCmdk);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdkBackdrop && !cmdkBackdrop.hidden) closeCmdk();
+      else openCmdk();
+    } else if (e.key === 'Escape' && cmdkBackdrop && !cmdkBackdrop.hidden) {
+      closeCmdk();
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     10. Blog Listing: Category Filter Chips + Live Search
+     ------------------------------------------------------------------------ */
+  const blogSearchInput = document.getElementById('blogSearch');
+  const blogFilterChips = Array.from(document.querySelectorAll('[data-blog-filter]'));
+  const blogFilterCards = Array.from(document.querySelectorAll('[data-blog-card]'));
+  const blogCountLabel = document.getElementById('blogCount');
+  const blogEmptyState = document.getElementById('blogEmpty');
+  const blogResetBtn = document.getElementById('blogResetFilters');
+
+  if (blogFilterCards.length > 0) {
+    let activeCat = 'all';
+
+    const applyBlogFilters = () => {
+      const q = (blogSearchInput ? blogSearchInput.value : '').trim().toLowerCase();
+      let shown = 0;
+
+      blogFilterCards.forEach((card) => {
+        const cat = (card.dataset.category || '').toLowerCase();
+        const hay = `${card.dataset.search || ''} ${card.textContent || ''}`.toLowerCase();
+        const matchCat = activeCat === 'all' || cat === activeCat;
+        const matchQ = !q || hay.includes(q);
+        const visible = matchCat && matchQ;
+        card.hidden = !visible;
+        if (visible) shown += 1;
+      });
+
+      if (blogCountLabel) {
+        blogCountLabel.textContent = shown === 1 ? 'Showing 1 story' : `Showing ${shown} stories`;
+      }
+      if (blogEmptyState) {
+        blogEmptyState.hidden = shown !== 0;
+      }
+    };
+
+    blogFilterChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeCat = (chip.dataset.blogFilter || 'all').toLowerCase();
+        blogFilterChips.forEach((c) => {
+          const on = c === chip;
+          c.classList.toggle('is-active', on);
+          c.setAttribute('aria-pressed', String(on));
+        });
+        applyBlogFilters();
+      });
+    });
+
+    if (blogSearchInput) {
+      blogSearchInput.addEventListener('input', applyBlogFilters);
+    }
+
+    if (blogResetBtn) {
+      blogResetBtn.addEventListener('click', () => {
+        activeCat = 'all';
+        if (blogSearchInput) blogSearchInput.value = '';
+        blogFilterChips.forEach((c) => {
+          const on = c.dataset.blogFilter === 'all';
+          c.classList.toggle('is-active', on);
+          c.setAttribute('aria-pressed', String(on));
+        });
+        applyBlogFilters();
+      });
+    }
+
+    applyBlogFilters();
+  }
+
+  /* ------------------------------------------------------------------------
+     11. Blog Article: Reading Progress Bar (transform: scaleX GPU-only)
+     ------------------------------------------------------------------------ */
+  const readProgressBar = document.getElementById('readProgressBar');
+  const articleEl = document.querySelector('main article');
+
+  if (readProgressBar && articleEl) {
+    let pTick = false;
+    const updateProgress = () => {
+      pTick = false;
+      const rect = articleEl.getBoundingClientRect();
+      const total = Math.max(articleEl.offsetHeight - window.innerHeight * 0.65, 1);
+      const passed = Math.max(0, Math.min(total, -rect.top));
+      readProgressBar.style.transform = `scaleX(${(passed / total).toFixed(4)})`;
+    };
+    window.addEventListener('scroll', () => {
+      if (!pTick) {
+        pTick = true;
+        window.requestAnimationFrame(updateProgress);
+      }
+    }, { passive: true });
+    updateProgress();
+  }
+
+  /* ------------------------------------------------------------------------
+     12. Blog Article: Share Buttons (WhatsApp, X, Copy Link)
+     ------------------------------------------------------------------------ */
+  const shareWaBtn = document.getElementById('shareWa');
+  const shareXBtn = document.getElementById('shareX');
+  const shareCopyBtn = document.getElementById('shareCopy');
+  const shareStatus = document.getElementById('shareStatus');
+
+  if (shareWaBtn || shareXBtn || shareCopyBtn) {
+    const pageUrl = window.location.href;
+    const pageTitle = document.title;
+
+    if (shareWaBtn) {
+      shareWaBtn.href = `https://wa.me/?text=${encodeURIComponent(`${pageTitle} — ${pageUrl}`)}`;
+    }
+    if (shareXBtn) {
+      shareXBtn.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(pageTitle)}&url=${encodeURIComponent(pageUrl)}`;
+    }
+    if (shareCopyBtn) {
+      shareCopyBtn.addEventListener('click', async () => {
+        let copied = false;
+        if (navigator.clipboard && window.isSecureContext) {
+          try {
+            await navigator.clipboard.writeText(pageUrl);
+            copied = true;
+          } catch (_) {
+            copied = false;
+          }
+        }
+        if (!copied) {
+          try {
+            const temp = document.createElement('textarea');
+            temp.value = pageUrl;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(temp);
+          } catch (_) {
+            copied = false;
+          }
+        }
+        if (shareStatus) {
+          shareStatus.textContent = copied ? 'Link copied!' : 'Copy the URL from your browser bar.';
+          window.setTimeout(() => {
+            if (shareStatus) shareStatus.textContent = '';
+          }, 2800);
+        }
+      });
+    }
+  }
+})();

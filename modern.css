@@ -1,0 +1,1211 @@
+/* ==========================================================================
+   Hundred Mile Society — Update 2 Modern Features Layer
+   Loaded after style.css (and before blogs.css on blog pages).
+   Performance rules: GPU transform/opacity only, zero animated blur,
+   zero backdrop-filter blur, static radial ambient glows, reduced-motion safe.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Lightweight Static Grain Overlay (no blend-mode, no animation)
+   -------------------------------------------------------------------------- */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 880;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.85'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Static Ambient Lime Glows (pure radial gradient, zero filter: blur)
+   -------------------------------------------------------------------------- */
+.ambient-glow {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.ambient-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px 380px at 14% 18%, rgba(200, 245, 66, 0.09), transparent 70%),
+    radial-gradient(520px 320px at 88% 82%, rgba(200, 245, 66, 0.06), transparent 72%);
+}
+
+.ambient-glow--top::before {
+  background:
+    radial-gradient(760px 420px at 50% 0%, rgba(200, 245, 66, 0.1), transparent 70%);
+}
+
+/* --------------------------------------------------------------------------
+   3. Floating Pill Navbar Shrink on Scroll (Desktop, zero backdrop blur)
+   -------------------------------------------------------------------------- */
+@media (min-width: 960px) {
+  .site-header {
+    transition:
+      top 0.3s var(--ease-out),
+      height 0.3s var(--ease-out),
+      width 0.3s var(--ease-out),
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      border-radius 0.3s var(--ease-out),
+      box-shadow 0.3s ease;
+    left: 50%;
+    right: auto;
+    width: 100%;
+    transform: translateX(-50%);
+  }
+
+  .site-header.is-scrolled {
+    top: 12px;
+    height: 60px;
+    width: min(1160px, calc(100% - 32px));
+    border-radius: var(--radius-pill);
+    background: rgba(12, 14, 11, 0.96);
+    border: 1px solid rgba(244, 241, 234, 0.16);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
+  }
+
+  .site-header.is-scrolled .header-inner {
+    width: 100%;
+    padding-inline: 18px 10px;
+  }
+
+  .site-header.is-scrolled .wordmark-main {
+    font-size: 1.32rem;
+  }
+
+  .site-header.is-scrolled .wordmark-sub {
+    font-size: 0.6rem;
+    letter-spacing: 0.26em;
+  }
+
+  .site-header.is-scrolled .site-nav a {
+    padding: 0 10px;
+    font-size: 0.86rem;
+  }
+}
+
+/* Subtle header nav spacing so Zinda + Cmd+K + Run beat + Join fit cleanly */
+.cmdk-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-dark-strong);
+  background: rgba(10, 11, 10, 0.55);
+  color: rgba(244, 241, 234, 0.88);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.18s var(--ease-out);
+}
+
+.cmdk-trigger:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+}
+
+.cmdk-trigger:active {
+  transform: scale(0.95);
+}
+
+.cmdk-trigger svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.cmdk-kbd {
+  display: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(244, 241, 234, 0.22);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted-light);
+}
+
+@media (min-width: 1120px) {
+  .cmdk-kbd {
+    display: inline-flex;
+  }
+}
+
+.zinda-btn {
+  display: none;
+}
+
+@media (min-width: 1080px) {
+  .zinda-btn {
+    display: inline-flex;
+  }
+}
+
+/* Tactile press across buttons and pills */
+.btn:active,
+.choice-pill:active,
+.chip-btn:active,
+.corridor-btn:active,
+.pace-preset:active {
+  transform: scale(0.965);
+}
+
+/* Animated equalizer SVG inside sound toggle when enabled */
+.sound-bars {
+  display: none;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  width: 14px;
+}
+
+.sound-bars span {
+  display: block;
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+}
+
+.sound-toggle[aria-pressed="true"] .icon-sound-on {
+  display: none;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-bars {
+  display: inline-flex;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-bars span:nth-child(1) {
+  animation: eqPulse 0.9s ease-in-out infinite;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-bars span:nth-child(2) {
+  animation: eqPulse 0.9s ease-in-out 0.22s infinite;
+}
+
+.sound-toggle[aria-pressed="true"] .sound-bars span:nth-child(3) {
+  animation: eqPulse 0.9s ease-in-out 0.44s infinite;
+}
+
+@keyframes eqPulse {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+
+/* --------------------------------------------------------------------------
+   4. Hero Photo Ken Burns (GPU transform only — no fake video!)
+   -------------------------------------------------------------------------- */
+.hero-img--kenburns {
+  transform-origin: center 42%;
+  animation: heroKenBurns 22s ease-in-out infinite alternate;
+}
+
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1.06) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+/* Oversized Kinetic Typography Layer in Hero */
+.hero-kinetic {
+  position: absolute;
+  inset: auto 0 18%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  user-select: none;
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .hero-kinetic {
+    display: flex;
+    flex-direction: column;
+    gap: 0.04em;
+  }
+}
+
+.hero-kinetic-line {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(6rem, 15vw, 13.5rem);
+  line-height: 0.82;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.09);
+  opacity: 0.72;
+  transform: translate3d(0, 0, 0);
+}
+
+.hero-kinetic-line--lime {
+  -webkit-text-stroke: 1.5px rgba(200, 245, 66, 0.16);
+}
+
+/* Make sure hero content stays cleanly above kinetic strip */
+.hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   5. Kinetic Slogan Marquee Banner (Lime, High Contrast, IO-paused)
+   -------------------------------------------------------------------------- */
+.slogan-band {
+  position: relative;
+  background: var(--lime);
+  color: var(--lime-ink);
+  overflow: hidden;
+  border-top: 1px solid rgba(10, 11, 10, 0.14);
+  border-bottom: 1px solid rgba(10, 11, 10, 0.14);
+  padding-block: 16px;
+}
+
+.slogan-track {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: 0;
+  will-change: transform;
+  animation: sloganMarquee 32s linear infinite;
+}
+
+.slogan-band.is-paused .slogan-track {
+  animation-play-state: paused;
+}
+
+.slogan-group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding-right: 28px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.slogan-sep {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime-ink);
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+@keyframes sloganMarquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* --------------------------------------------------------------------------
+   6. Cursor Spotlight Card Borders (Desktop hover only, zero blur cost)
+   -------------------------------------------------------------------------- */
+.spotlight-card {
+  position: relative;
+  --mx: 50%;
+  --my: 50%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(
+      340px circle at var(--mx) var(--my),
+      rgba(200, 245, 66, 0.75),
+      transparent 48%
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 3;
+  }
+
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Bento Grid — Real Facts Only (no fake stats/members/prices)
+   -------------------------------------------------------------------------- */
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 680px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(175px, auto);
+  }
+}
+
+.bento-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(22px, 3vw, 30px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-surface);
+  overflow: hidden;
+  transition: transform 0.24s var(--ease-out), border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .bento-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(200, 245, 66, 0.32);
+  }
+}
+
+.bento-card--lime {
+  background: var(--lime);
+  color: var(--lime-ink);
+  border-color: var(--lime);
+}
+
+.bento-card--cream {
+  background: var(--bg-cream);
+  color: var(--ink-dark);
+  border-color: var(--border-light);
+}
+
+.bento-card--photo {
+  padding: 0;
+  min-height: 240px;
+}
+
+.bento-card--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+
+.bento-photo-scrim {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding: 20px 22px;
+  background: linear-gradient(to top, rgba(10, 11, 10, 0.92), rgba(10, 11, 10, 0.45) 65%, transparent);
+  color: var(--bg-cream);
+}
+
+.bento-photo-scrim strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.55rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.bento-photo-scrim span {
+  font-size: 0.85rem;
+  color: rgba(244, 241, 234, 0.85);
+}
+
+@media (min-width: 1024px) {
+  .bento-span-2 {
+    grid-column: span 2;
+  }
+  .bento-row-2 {
+    grid-row: span 2;
+  }
+}
+
+.bento-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted-light);
+}
+
+.bento-card--lime .bento-kicker,
+.bento-card--cream .bento-kicker {
+  color: rgba(10, 11, 10, 0.72);
+}
+
+.bento-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 5vw, 4.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--bg-cream);
+}
+
+.bento-card--lime .bento-num,
+.bento-card--cream .bento-num {
+  color: var(--ink-dark);
+}
+
+.bento-num--lime {
+  color: var(--lime);
+}
+
+.bento-sub {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--ink-muted-light);
+}
+
+.bento-card--lime .bento-sub,
+.bento-card--cream .bento-sub {
+  color: rgba(17, 19, 16, 0.78);
+}
+
+.bento-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bento-chip {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(200, 245, 66, 0.12);
+  border: 1px solid rgba(200, 245, 66, 0.34);
+  color: var(--lime);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   8. Pace-Group Calculator (honest guidance, no pace pressure)
+   -------------------------------------------------------------------------- */
+.pace-shell {
+  margin-top: 32px;
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: var(--radius-lg);
+  background: var(--bg-dark);
+  color: var(--bg-cream);
+  border: 1px solid var(--border-dark);
+}
+
+.pace-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 26px;
+}
+
+.pace-head h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+.pace-head p {
+  max-width: 46ch;
+  color: var(--ink-muted-light);
+  font-size: 0.96rem;
+}
+
+.pace-grid {
+  display: grid;
+  gap: 24px;
+}
+
+@media (min-width: 880px) {
+  .pace-grid {
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: stretch;
+  }
+}
+
+.pace-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pace-dist-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pace-preset {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-dark-strong);
+  background: var(--bg-surface);
+  color: var(--bg-cream);
+  font-size: 0.9rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+.pace-preset:hover {
+  border-color: var(--lime);
+}
+
+.pace-preset.is-selected {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--lime-ink);
+}
+
+.pace-time-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.pace-time-fields[hidden] {
+  display: none;
+}
+
+.pace-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pace-field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted-light);
+}
+
+.pace-field input {
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-dark-strong);
+  background: var(--bg-surface);
+  color: var(--bg-cream);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pace-field input:focus {
+  outline: none;
+  border-color: var(--lime);
+}
+
+.pace-output {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(200, 245, 66, 0.34);
+  background: var(--bg-surface);
+}
+
+.pace-output-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pace-big {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  line-height: 0.92;
+  color: var(--lime);
+}
+
+.pace-big-unit {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-muted-light);
+  letter-spacing: 0.04em;
+}
+
+.pace-group-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(200, 245, 66, 0.14);
+  border: 1px solid rgba(200, 245, 66, 0.4);
+  color: var(--lime);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pace-detail-line {
+  font-size: 0.95rem;
+  color: rgba(244, 241, 234, 0.9);
+  line-height: 1.55;
+}
+
+.pace-honest-note {
+  font-size: 0.82rem;
+  color: var(--ink-muted-light);
+  border-top: 1px solid var(--border-dark);
+  padding-top: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   9. Before / After Slider ("Same Banner · Two Worlds" — honest real photos)
+   -------------------------------------------------------------------------- */
+.compare-grid {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+}
+
+@media (min-width: 920px) {
+  .compare-grid {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 44px;
+  }
+}
+
+.compare-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-dark-strong);
+  background: var(--bg-surface);
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.compare-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.compare-after-wrap {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+  pointer-events: none;
+}
+
+.compare-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos, 50%);
+  width: 3px;
+  transform: translateX(-50%);
+  background: var(--lime);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.compare-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--lime);
+  color: var(--lime-ink);
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--bg-dark);
+  font-weight: 800;
+}
+
+.compare-handle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.compare-label {
+  position: absolute;
+  bottom: 14px;
+  z-index: 2;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 11, 10, 0.82);
+  color: var(--bg-cream);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.compare-label--left {
+  left: 14px;
+}
+
+.compare-label--right {
+  right: 14px;
+}
+
+.compare-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 5;
+  margin: 0;
+}
+
+.compare-range:focus-visible + .compare-divider .compare-handle {
+  outline: 3px solid var(--bg-cream);
+  outline-offset: 2px;
+}
+
+.compare-caption {
+  margin-top: 12px;
+  font-size: 0.84rem;
+  color: var(--ink-muted-dark);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   10. Interactive Route Corridor (Malad -> Kandivali -> Borivali -> Dahisar)
+   -------------------------------------------------------------------------- */
+.corridor-interactive {
+  display: grid;
+  gap: 20px;
+}
+
+.corridor-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  padding-block: 4px;
+}
+
+.corridor-svg {
+  width: 100%;
+  min-width: 280px;
+  height: auto;
+  display: block;
+}
+
+.corridor-btn-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .corridor-btn-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.corridor-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-surface);
+  color: var(--bg-cream);
+  text-align: left;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.16s ease;
+}
+
+.corridor-btn:hover {
+  border-color: var(--lime);
+}
+
+.corridor-btn.is-active {
+  background: var(--lime);
+  border-color: var(--lime);
+  color: var(--lime-ink);
+}
+
+.corridor-btn-step {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.corridor-btn-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.corridor-detail {
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-dark);
+  background: rgba(18, 20, 17, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.corridor-detail-status {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.corridor-detail h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  line-height: 1.04;
+  text-transform: uppercase;
+  color: var(--bg-cream);
+}
+
+.corridor-detail p {
+  color: var(--ink-muted-light);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* --------------------------------------------------------------------------
+   11. Countdown to Karun's Nov 2027 100-Mile Ambition
+   -------------------------------------------------------------------------- */
+.countdown-card {
+  display: grid;
+  gap: 28px;
+  padding: clamp(26px, 4vw, 44px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(200, 245, 66, 0.34);
+  background: var(--bg-surface);
+}
+
+@media (min-width: 900px) {
+  .countdown-card {
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 44px;
+  }
+}
+
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cd-unit {
+  padding: 16px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-dark);
+  text-align: center;
+}
+
+.cd-num {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.cd-lbl {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-muted-light);
+}
+
+.cd-disclaimer {
+  margin-top: 12px;
+  font-size: 0.82rem;
+  color: var(--ink-muted-light);
+}
+
+/* --------------------------------------------------------------------------
+   12. RSVP .ics Calendar Reminder Row inside Join Form
+   -------------------------------------------------------------------------- */
+.field-row-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 520px) {
+  .field-row-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.ics-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px dashed rgba(200, 245, 66, 0.34);
+  background: rgba(200, 245, 66, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ics-box-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--bg-cream);
+}
+
+.ics-box-note {
+  font-size: 0.78rem;
+  color: var(--ink-muted-light);
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   13. Stories Preview 2x2 Balanced Grid (4 real articles)
+   -------------------------------------------------------------------------- */
+@media (min-width: 720px) {
+  .stories-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Footer Pixabay Credit (neatly styled inside footer) */
+.footer-credit {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: rgba(176, 181, 172, 0.82);
+}
+
+.footer-credit a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   14. Command Palette (Cmd/Ctrl+K) — zero backdrop blur, fast solid scrim
+   -------------------------------------------------------------------------- */
+.cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(14vh, 110px) 16px 24px;
+  background: rgba(6, 7, 6, 0.84);
+}
+
+.cmdk-backdrop[hidden] {
+  display: none;
+}
+
+.cmdk-dialog {
+  width: min(100%, 600px);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(200, 245, 66, 0.35);
+  background: #121411;
+  color: var(--bg-cream);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.cmdk-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.cmdk-input-wrap svg {
+  width: 20px;
+  height: 20px;
+  color: var(--lime);
+  flex-shrink: 0;
+}
+
+.cmdk-input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  color: var(--bg-cream);
+  font-size: 1rem;
+  min-height: 36px;
+}
+
+.cmdk-input:focus {
+  outline: none;
+}
+
+.cmdk-close {
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-dark-strong);
+  background: var(--bg-dark);
+  color: var(--ink-muted-light);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.cmdk-list {
+  max-height: min(52vh, 380px);
+  overflow-y: auto;
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+}
+
+.cmdk-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: transparent;
+  color: var(--bg-cream);
+  text-align: left;
+  font-size: 0.94rem;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.cmdk-item:hover,
+.cmdk-item.is-active {
+  background: rgba(200, 245, 66, 0.14);
+  color: var(--lime);
+}
+
+.cmdk-item-group {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted-light);
+  flex-shrink: 0;
+}
+
+.cmdk-item.is-active .cmdk-item-group {
+  color: var(--lime);
+}
+
+.cmdk-empty {
+  padding: 24px 16px;
+  text-align: center;
+  color: var(--ink-muted-light);
+  font-size: 0.92rem;
+}
+
+.cmdk-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-dark);
+  font-size: 0.75rem;
+  color: var(--ink-muted-light);
+}
+
+/* --------------------------------------------------------------------------
+   15. Reduced Motion Respect for Update 2 features
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero-img--kenburns {
+    animation: none !important;
+    transform: scale(1.06) !important;
+  }
+
+  .hero-kinetic-line {
+    transform: none !important;
+  }
+
+  .slogan-track {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .slogan-band {
+    overflow-x: auto;
+  }
+
+  .sound-toggle[aria-pressed="true"] .sound-bars span {
+    animation: none !important;
+  }
+}

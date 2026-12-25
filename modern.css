@@ -1209,3 +1209,7 @@ body::after {
     animation: none !important;
   }
 }
+
+/* Scroll progress — same green line as blog articles */
+.read-progress{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(200,245,66,.15);z-index:9999;pointer-events:none}
+.read-progress-bar{height:100%;background:#C8F542;transform-origin:0 50%;transform:scaleX(0);will-change:transform}

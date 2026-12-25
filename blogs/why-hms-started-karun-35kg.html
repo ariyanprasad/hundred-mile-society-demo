@@ -18,9 +18,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../modern.css" />
   <link rel="stylesheet" href="../blogs.css" />
 </head>
 <body class="blog-page">
+  <div class="read-progress" aria-hidden="true"><div class="read-progress-bar" id="readProgressBar"></div></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header" id="siteHeader">
@@ -40,6 +42,10 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="cmdk-trigger" data-open-cmdk aria-label="Quick search and jump to section or story" title="Quick search (Cmd/Ctrl+K)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="cmdk-kbd">⌘K</span>
+        </button>
         <a href="https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI" class="btn btn-primary btn-sm header-cta" target="_blank" rel="noopener noreferrer">
           Join the community
         </a>
@@ -68,7 +74,13 @@
     <article>
       <section class="article-hero">
         <div class="container">
-          <a href="index.html" class="article-back">&larr; All stories</a>
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="../index.html">Home</a>
+            <span class="breadcrumbs-sep" aria-hidden="true">/</span>
+            <a href="index.html">Stories</a>
+            <span class="breadcrumbs-sep" aria-hidden="true">/</span>
+            <span aria-current="page">Founder</span>
+          </nav>
           <div class="article-header">
             <div class="blog-tag-row">
               <span class="blog-tag blog-tag--dark">Founder Story</span>
@@ -172,6 +184,16 @@
               </p>
             </div>
           </div>
+
+          <div class="article-share" aria-label="Share this story">
+            <span class="article-share-label">Share this story</span>
+            <div class="article-share-btns">
+              <a href="#" class="share-btn" id="shareWa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              <a href="#" class="share-btn" id="shareX" target="_blank" rel="noopener noreferrer">X</a>
+              <button type="button" class="share-btn" id="shareCopy">Copy link</button>
+            </div>
+            <p class="share-status" id="shareStatus" aria-live="polite"></p>
+          </div>
         </div>
       </section>
     </article>
@@ -253,9 +275,11 @@
     <div class="container footer-bottom">
       <p>Concept demo built for Hundred Mile Society. All community photos belong to @hundredmilesociety.</p>
       <p>&copy; <span id="footerYear">2026</span> Hundred Mile Society &middot; Mumbai</p>
+      <p class="footer-credit">Homepage run beat music by Viacheslav Starostin from Pixabay.</p>
     </div>
   </footer>
 
   <script src="../script.js" defer></script>
+  <script src="../features.js" defer></script>
 </body>
 </html>

@@ -906,3 +906,11 @@ function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(function(){u
 window.addEventListener('scroll',onScroll,{passive:true});
 window.addEventListener('resize',onScroll);window.addEventListener('orientationchange',onScroll);
 update();setTimeout(update,300);setTimeout(update,1000);})();
+
+/* Scroll fade in/out (Sample 2 style) */
+(function(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var els=document.querySelectorAll('main section, main article, .story-card, .bento-card, .experience-card');
+els.forEach(function(el){el.classList.add('scroll-fade');});
+var io=new IntersectionObserver(function(entries){entries.forEach(function(e){
+e.target.classList.toggle('in-view',e.isIntersecting);});},{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+els.forEach(function(el){io.observe(el);});})();

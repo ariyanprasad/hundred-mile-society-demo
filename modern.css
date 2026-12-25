@@ -2061,3 +2061,8 @@ body::after {
 html,body{overflow-x:clip;max-width:100%}
 img,video{max-width:100%}
 @media (max-width:640px){.btn,a,button{min-height:44px}body{font-size:16px}}
+
+/* Scroll fade in/out like Sample 2 */
+.scroll-fade{opacity:.12;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.scroll-fade.in-view{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.scroll-fade{opacity:1;transform:none;transition:none}}

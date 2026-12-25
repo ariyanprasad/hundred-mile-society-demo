@@ -4,8 +4,12 @@
    ========================================================================== */
 
 .blog-page .site-header {
-  background: rgba(10, 11, 10, 0.96);
+  background: rgba(10, 10, 10, 0.92);
   border-bottom-color: var(--border-dark);
+}
+
+.blog-page .site-header.is-scrolled {
+  background: rgba(10, 10, 10, 0.96);
 }
 
 .site-nav a.is-current,
@@ -635,24 +639,24 @@
   color: var(--ink-dark);
 }
 
-/* Reading Progress Bar (Article pages — GPU transform: scaleX) */
+/* Reading Progress Bar (unified with modern.css across all pages) */
 .read-progress {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
-  z-index: 1200;
-  background: rgba(200, 245, 66, 0.14);
+  height: 5px;
+  z-index: 100000;
+  background: rgba(200, 245, 66, 0.18);
   pointer-events: none;
 }
 
 .read-progress-bar {
-  width: 100%;
+  width: 0;
   height: 100%;
-  background: var(--lime);
-  transform-origin: left center;
-  transform: scaleX(0);
+  background: #C8F542;
+  transform: none;
+  box-shadow: 0 0 8px rgba(200, 245, 66, 0.8);
 }
 
 /* Article Share Bar */

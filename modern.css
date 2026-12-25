@@ -45,6 +45,16 @@ body::after {
     radial-gradient(760px 420px at 50% 0%, rgba(200, 245, 66, 0.1), transparent 70%);
 }
 
+/* Solid dark header on ALL pages so kinetic/hero text never bleeds behind logo or nav (zero heavy blur) */
+.site-header {
+  background: rgba(10, 10, 10, 0.92);
+  border-bottom-color: rgba(244, 241, 234, 0.08);
+}
+
+.site-header.is-scrolled {
+  background: rgba(10, 10, 10, 0.99);
+}
+
 /* --------------------------------------------------------------------------
    3. Floating Pill Navbar Shrink on Scroll (Desktop, zero backdrop blur)
    -------------------------------------------------------------------------- */
@@ -66,17 +76,26 @@ body::after {
 
   .site-header.is-scrolled {
     top: 12px;
-    height: 60px;
+    height: 62px;
     width: min(1160px, calc(100% - 32px));
     border-radius: var(--radius-pill);
-    background: rgba(12, 14, 11, 0.96);
+    background: rgba(10, 10, 10, 0.99);
     border: 1px solid rgba(244, 241, 234, 0.16);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36);
   }
 
   .site-header.is-scrolled .header-inner {
     width: 100%;
-    padding-inline: 18px 10px;
+    padding-inline: 18px 12px;
+  }
+
+  .site-header.is-scrolled .brand-logo {
+    width: 44px;
+    height: 44px;
+  }
+
+  .site-header.is-scrolled .wordmark {
+    min-height: 44px;
   }
 
   .site-header.is-scrolled .wordmark-main {
@@ -96,7 +115,7 @@ body::after {
 
 /* Multi-page 8-item nav sizing + active link state */
 .site-header--solid {
-  background: rgba(10, 11, 10, 0.96);
+  background: rgba(10, 10, 10, 0.92);
   border-bottom-color: var(--border-dark);
 }
 
@@ -281,10 +300,18 @@ body::after {
   }
 }
 
-/* Oversized Kinetic Typography Layer in Hero */
+/* Oversized Kinetic Typography Layer in Hero (anchored safely below header) */
+.hero {
+  isolation: isolate;
+}
+
 .hero-kinetic {
   position: absolute;
-  inset: auto 0 18%;
+  left: 0;
+  right: 0;
+  bottom: 10%;
+  top: auto;
+  max-height: 55%;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
@@ -303,14 +330,14 @@ body::after {
 .hero-kinetic-line {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(6rem, 15vw, 13.5rem);
-  line-height: 0.82;
+  font-size: clamp(5rem, 12vw, 11rem);
+  line-height: 0.86;
   letter-spacing: -0.025em;
   text-transform: uppercase;
   white-space: nowrap;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.09);
-  opacity: 0.72;
+  -webkit-text-stroke: 1.5px rgba(244, 241, 234, 0.08);
+  opacity: 0.68;
   transform: translate3d(0, 0, 0);
 }
 
@@ -318,10 +345,11 @@ body::after {
   -webkit-text-stroke: 1.5px rgba(200, 245, 66, 0.16);
 }
 
-/* Make sure hero content stays cleanly above kinetic strip */
+/* Make sure hero content stays cleanly above kinetic strip & aligned to container */
 .hero-content {
   position: relative;
   z-index: 2;
+  width: min(100% - 40px, var(--container-max));
 }
 
 /* --------------------------------------------------------------------------
@@ -2060,13 +2088,198 @@ body::after {
 /* Mobile-first safety */
 html,body{overflow-x:clip;max-width:100%}
 img,video{max-width:100%}
-@media (max-width:640px){.btn,a,button{min-height:44px}body{font-size:16px}}
+@media (max-width:640px){
+  .btn,button,.site-nav a,.mobile-nav a,.footer-links a,.footer-social a,.channel-pill,.page-jump-pill,.story-card-cta{min-height:44px}
+  body{font-size:16px}
+  .section-title{overflow-wrap:break-word;word-wrap:break-word}
+}
+@media (max-width:768px){
+  body{padding-bottom:96px}
+  .site-footer{padding-bottom:calc(36px + env(safe-area-inset-bottom))}
+}
 
 /* Scroll fade in/out like Sample 2 */
-.scroll-fade{opacity:.12;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.scroll-fade{opacity:.12;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease}
 .scroll-fade.in-view{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.scroll-fade{opacity:1;transform:none;transition:none}}
 
-.wordmark{display:inline-flex;align-items:center;gap:10px}
-.brand-logo{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 auto}
-@media (max-width:640px){.brand-logo{width:46px;height:46px}}
+/* Proper full logo — no circle crop, aligned stacked wordmark */
+.wordmark{display:inline-flex;flex-direction:row;align-items:center;gap:10px;line-height:1;min-height:56px;flex-shrink:0}
+.wordmark-text{display:inline-flex;flex-direction:column;justify-content:center;line-height:0.92}
+.brand-logo{width:56px;height:56px;border-radius:0;object-fit:contain;display:block;flex:0 0 auto}
+@media (max-width:640px){
+  .wordmark{gap:8px;min-height:46px}
+  .brand-logo{width:46px;height:46px}
+  .wordmark-main{font-size:1.25rem}
+  .wordmark-sub{font-size:0.58rem;letter-spacing:0.24em}
+}
+@media (max-width:380px){
+  .wordmark-main{font-size:1.12rem}
+  .wordmark-sub{font-size:0.54rem;letter-spacing:0.2em}
+  .brand-logo{width:42px;height:42px}
+}
+
+/* ==========================================================================
+   Update 5 — Focused Home Group Photo Band & Events Next Mile + Compact Cal
+   ========================================================================== */
+.group-photo-band {
+  padding-block: clamp(28px, 4.5vw, 52px);
+  background: var(--bg-dark);
+  border-top: 1px solid var(--border-dark);
+}
+
+.group-photo-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border-dark-strong);
+  background: var(--bg-surface);
+}
+
+.group-photo-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.2;
+  overflow: hidden;
+  background: #0d0f0c;
+}
+
+@media (max-width: 640px) {
+  .group-photo-frame {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+.group-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+  display: block;
+}
+
+.group-photo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px clamp(18px, 3vw, 28px);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-dark);
+}
+
+.group-photo-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.group-photo-caption strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--bg-cream);
+}
+
+.group-photo-caption span {
+  font-size: 0.88rem;
+  color: var(--ink-muted-light);
+}
+
+/* Events page: prominent Next Mile card + smaller centered reference calendar below */
+.events-next-mile {
+  display: grid;
+  gap: 24px;
+  padding: clamp(28px, 4.5vw, 48px);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid rgba(200, 245, 66, 0.36);
+}
+
+@media (min-width: 900px) {
+  .events-next-mile {
+    grid-template-columns: 1.3fr 0.7fr;
+    align-items: center;
+    gap: 40px;
+  }
+}
+
+.events-next-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+
+.events-next-actions .btn {
+  justify-content: center;
+}
+
+.calendar-compact-wrap {
+  max-width: 520px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.calendar-compact-head {
+  margin-bottom: 20px;
+}
+
+.calendar-compact-head .section-title {
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  margin-bottom: 8px;
+}
+
+.cal-widget--compact {
+  text-align: left;
+  padding: clamp(16px, 2.5vw, 22px);
+}
+
+.cal-widget--compact .cal-cell {
+  min-height: 36px;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+.cal-widget--compact .cal-grid,
+.cal-widget--compact .cal-weekdays {
+  gap: 5px;
+}
+
+/* Mobile-safe spacing for card headlines and buttons */
+@media (max-width: 640px) {
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .announcement-card,
+  .home-join-card,
+  .events-next-mile {
+    gap: 20px;
+    padding: 22px;
+  }
+  .mobile-join-bar {
+    gap: 8px;
+    padding: 8px 8px 8px 14px;
+  }
+  .mobile-join-copy strong {
+    font-size: 0.8rem;
+  }
+  .mobile-join-copy span {
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+  .mobile-join-bar .btn {
+    font-size: 0.78rem;
+    padding: 0 13px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}

@@ -802,42 +802,7 @@
     applyBlogFilters();
   }
 
-  /* ------------------------------------------------------------------------
-     11. Reading / Scroll Progress Bar on Every Page (transform: scaleX GPU)
-     ------------------------------------------------------------------------ */
-  const readProgressBar = document.getElementById('readProgressBar');
-  const articleEl = document.querySelector('main > article');
-
-  if (readProgressBar) {
-    let pTick = false;
-    const updateProgress = () => {
-      pTick = false;
-      let ratio = 0;
-      if (articleEl) {
-        const rect = articleEl.getBoundingClientRect();
-        const total = Math.max(articleEl.offsetHeight - window.innerHeight * 0.65, 1);
-        const passed = Math.max(0, Math.min(total, -rect.top));
-        ratio = passed / total;
-      } else {
-        const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-        ratio = Math.max(0, Math.min(1, (window.scrollY || window.pageYOffset) / scrollable));
-      }
-      readProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    };
-    window.addEventListener('scroll', () => {
-      if (!pTick) {
-        pTick = true;
-        window.requestAnimationFrame(updateProgress);
-      }
-    }, { passive: true });
-    window.addEventListener('resize', () => {
-      if (!pTick) {
-        pTick = true;
-        window.requestAnimationFrame(updateProgress);
-      }
-    }, { passive: true });
-    updateProgress();
-  }
+  /* Progress bar handled by unified iOS/desktop handler below */
 
   /* ------------------------------------------------------------------------
      12. Blog Article: Share Buttons (WhatsApp, X, Copy Link)
@@ -894,23 +859,35 @@
   }
 })();
 
-/* Scroll progress bar — robust iOS/desktop */
+/* Scroll progress bar — unified robust iOS/desktop (linear width) */
 (function(){var bar=document.getElementById('readProgressBar');if(!bar)return;
 function update(){var doc=document.scrollingElement||document.documentElement;
 var max=doc.scrollHeight-window.innerHeight;
 var y=window.scrollY||doc.scrollTop||0;
 var p=max>0?y/max:0;p=Math.min(1,Math.max(0,p));
+bar.style.transform='none';
 bar.style.width=(p*100)+'%';}
 var ticking=false;
 function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(function(){update();ticking=false;});}}
 window.addEventListener('scroll',onScroll,{passive:true});
-window.addEventListener('resize',onScroll);window.addEventListener('orientationchange',onScroll);
-update();setTimeout(update,300);setTimeout(update,1000);})();
+window.addEventListener('resize',onScroll,{passive:true});window.addEventListener('orientationchange',onScroll);
+update();setTimeout(update,250);setTimeout(update,900);})();
 
-/* Scroll fade in/out (Sample 2 style) */
+/* Scroll fade in/out (Sample 2 style — above-fold always crisp) */
 (function(){if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var els=document.querySelectorAll('main section, main article, .story-card, .bento-card, .experience-card');
-els.forEach(function(el){el.classList.add('scroll-fade');});
+var els=document.querySelectorAll('main section, main article, .story-card, .bento-card, .experience-card, .exp-card');
+els.forEach(function(el){
+  if(el.classList.contains('hero')||el.classList.contains('page-hero')||el.classList.contains('blog-hero')){
+    el.classList.add('scroll-fade','in-view');
+    return;
+  }
+  el.classList.add('scroll-fade');
+});
 var io=new IntersectionObserver(function(entries){entries.forEach(function(e){
-e.target.classList.toggle('in-view',e.isIntersecting);});},{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+  if(e.target.classList.contains('hero')||e.target.classList.contains('page-hero')||e.target.classList.contains('blog-hero')){
+    e.target.classList.add('in-view');
+    return;
+  }
+  e.target.classList.toggle('in-view',e.isIntersecting);
+});},{threshold:0.04,rootMargin:'0px 0px -30px 0px'});
 els.forEach(function(el){io.observe(el);});})();

@@ -9,8 +9,10 @@
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const isBlogDir = /\/blogs(\/|$)/.test(window.location.pathname);
-  const BASE = isBlogDir ? '../' : '';
+  const isSubDir = /\/(club|community|events|gallery|pace|blogs|contact)(\/|$)/.test(window.location.pathname);
+  const BASE = document.documentElement.dataset.base !== undefined
+    ? document.documentElement.dataset.base
+    : (isSubDir ? '../' : '');
 
   /* ------------------------------------------------------------------------
      1. Oversized Kinetic Hero Words (transform/opacity on scroll, rAF gated)
@@ -474,8 +476,8 @@
   const rsvpDate = document.getElementById('rsvpDate');
   const rsvpTime = document.getElementById('rsvpTime');
   const icsStatus = document.getElementById('icsStatus');
-  const userNameEl = document.getElementById('userName');
-  const userDistEl = document.getElementById('userDistance');
+  const userNameEl = document.getElementById('rsvpName') || document.getElementById('userName');
+  const userDistEl = document.getElementById('rsvpDistance') || document.getElementById('userDistance');
 
   if (icsBtn && rsvpDate) {
     icsBtn.addEventListener('click', () => {
@@ -539,23 +541,34 @@
      9. Command Palette (Cmd/Ctrl+K) — Works on Homepage & All Blog Pages
      ------------------------------------------------------------------------ */
   const COMMANDS = [
-    { label: 'Home & Hero', group: 'Section', href: `${BASE}index.html#top`, keywords: 'start top hero' },
-    { label: 'At a Glance (Bento Facts)', group: 'Section', href: `${BASE}index.html#bento`, keywords: 'stats numbers 100mi 35kg' },
-    { label: 'Philosophy', group: 'Section', href: `${BASE}index.html#philosophy`, keywords: 'strangers ethos beginners' },
-    { label: 'Chapter Explorer (IC Colony / Thakur Village / Malad)', group: 'Section', href: `${BASE}index.html#chapters`, keywords: 'ic colony borivali thakur village malad miles chapter' },
-    { label: 'Signature Experiences (6 formats)', group: 'Section', href: `${BASE}index.html#experiences`, keywords: 'incline hunt halloween chimi garbett trek food cafe challenges' },
-    { label: 'Events Calendar (Current Month)', group: 'Section', href: `${BASE}index.html#events-calendar`, keywords: 'calendar month schedule dates next run' },
-    { label: 'First-Run Finder', group: 'Tool', href: `${BASE}index.html#finder`, keywords: 'distance quiz beginner 3k 5k 10k' },
-    { label: 'Pace-Group Calculator & Splits', group: 'Tool', href: `${BASE}index.html#pace`, keywords: 'pace time calculator easy steady strong walk splits' },
-    { label: 'Formats (Run / Social / Trek / Fitness)', group: 'Section', href: `${BASE}index.html#formats`, keywords: 'cafe trek conditioning' },
-    { label: 'Same Banner · Two Worlds Slider', group: 'Section', href: `${BASE}index.html#moments`, keywords: 'before after slider compare' },
-    { label: 'Photo Gallery', group: 'Section', href: `${BASE}index.html#gallery`, keywords: 'photos marquee faces' },
-    { label: 'Reels & Instagram Wall', group: 'Section', href: `${BASE}index.html#reels`, keywords: 'instagram videos reels' },
-    { label: 'Founder Story (Karun · 35 kg)', group: 'Section', href: `${BASE}index.html#founder`, keywords: 'karun aranakkal ultramarathon' },
-    { label: 'Movement Map (Dahisar ↔ Malad)', group: 'Section', href: `${BASE}index.html#journey`, keywords: 'map route ic colony borivali thakur village kandivali malad dahisar north south' },
-    { label: 'Countdown to Nov 2027 (100 mi)', group: 'Section', href: `${BASE}index.html#countdown`, keywords: 'goal timer ambition 2027' },
-    { label: 'FAQ', group: 'Section', href: `${BASE}index.html#faq`, keywords: 'questions cost free gear' },
-    { label: 'Join / RSVP + Calendar (.ics)', group: 'Action', href: `${BASE}index.html#join`, keywords: 'rsvp form whatsapp calendar' },
+    { label: 'Home & Hero', group: 'Page', href: `${BASE}index.html`, keywords: 'start top hero home' },
+    { label: 'At a Glance (Bento Facts)', group: 'Home', href: `${BASE}index.html#bento`, keywords: 'stats numbers 100mi 35kg' },
+    { label: 'Next Mile Announcement', group: 'Home', href: `${BASE}index.html#next-run`, keywords: 'next run whatsapp drop' },
+
+    { label: 'Club Overview', group: 'Page', href: `${BASE}club/index.html`, keywords: 'club about philosophy chapters founder' },
+    { label: 'Philosophy & Ethos', group: 'Club', href: `${BASE}club/index.html#philosophy`, keywords: 'strangers ethos beginners' },
+    { label: 'Chapter Explorer (IC Colony / Thakur Village / Malad)', group: 'Club', href: `${BASE}club/index.html#chapters`, keywords: 'ic colony borivali thakur village malad miles chapter' },
+    { label: 'Founder Story (Karun · 35 kg)', group: 'Club', href: `${BASE}club/index.html#founder`, keywords: 'karun aranakkal ultramarathon' },
+    { label: 'Countdown to Nov 2027 (100 mi)', group: 'Club', href: `${BASE}club/index.html#countdown`, keywords: 'goal timer ambition 2027' },
+
+    { label: 'Community Overview', group: 'Page', href: `${BASE}community/index.html`, keywords: 'community formats experiences map faq' },
+    { label: 'Formats (Run / Social / Trek / Fitness)', group: 'Community', href: `${BASE}community/index.html#formats`, keywords: 'cafe trek conditioning' },
+    { label: 'Signature Experiences (6 formats)', group: 'Community', href: `${BASE}community/index.html#experiences`, keywords: 'incline hunt halloween chimi garbett trek food cafe challenges' },
+    { label: 'Movement Map (Dahisar ↔ Malad)', group: 'Community', href: `${BASE}community/index.html#journey`, keywords: 'map route ic colony borivali thakur village kandivali malad dahisar north south' },
+    { label: 'FAQ', group: 'Community', href: `${BASE}community/index.html#faq`, keywords: 'questions cost free gear' },
+
+    { label: 'Events Overview', group: 'Page', href: `${BASE}events/index.html`, keywords: 'events calendar rsvp ics countdown' },
+    { label: 'Events Calendar (Current Month)', group: 'Events', href: `${BASE}events/index.html#events-calendar`, keywords: 'calendar month schedule dates next run' },
+    { label: 'RSVP & Add to Calendar (.ics)', group: 'Events', href: `${BASE}events/index.html#rsvp`, keywords: 'rsvp reminder calendar ics download' },
+
+    { label: 'Gallery & Reels', group: 'Page', href: `${BASE}gallery/index.html`, keywords: 'gallery photos reels instagram' },
+    { label: 'Auto-Scrolling Photo Gallery', group: 'Gallery', href: `${BASE}gallery/index.html#gallery`, keywords: 'photos marquee faces' },
+    { label: 'Same Banner · Two Worlds Slider', group: 'Gallery', href: `${BASE}gallery/index.html#moments`, keywords: 'before after slider compare' },
+    { label: 'Reels & Instagram Wall', group: 'Gallery', href: `${BASE}gallery/index.html#reels`, keywords: 'instagram videos reels' },
+
+    { label: 'Pace & First-Run Tools', group: 'Page', href: `${BASE}pace/index.html`, keywords: 'pace calculator finder groups' },
+    { label: 'Pace-Group Calculator & Splits', group: 'Pace', href: `${BASE}pace/index.html#pace`, keywords: 'pace time calculator easy steady strong walk splits' },
+    { label: 'First-Run Finder', group: 'Pace', href: `${BASE}pace/index.html#finder`, keywords: 'distance quiz beginner 3k 5k 10k' },
 
     { label: 'All Stories & Field Notes', group: 'Blog', href: `${BASE}blogs/index.html`, keywords: 'blog stories articles' },
     { label: 'Inside the Malad Chapter: Miles 22 & 23', group: 'Blog', href: `${BASE}blogs/malad-chapter-miles-22-23.html`, keywords: 'chapters malad 22 23' },
@@ -564,6 +577,7 @@
     { label: 'How Running Helps Your Body', group: 'Blog', href: `${BASE}blogs/how-running-helps-your-body.html`, keywords: 'body mind health sleep heart mood' },
     { label: 'Beyond Sunday: Treks, Cafés & Conditioning', group: 'Blog', href: `${BASE}blogs/beyond-sunday-treks-cafes-conditioning.html`, keywords: 'guides trek cafe strength' },
 
+    { label: 'Contact & Join Form', group: 'Page', href: `${BASE}contact/index.html`, keywords: 'contact join form say hi email whatsapp' },
     { label: 'Join WhatsApp Community', group: 'External', href: 'https://chat.whatsapp.com/H4h23NOO8UKBHax8T18KpI', external: true, keywords: 'whatsapp join group' },
     { label: 'Follow WhatsApp Channel', group: 'External', href: 'https://whatsapp.com/channel/0029VbCa3HE2ZjCjYquxgN3s', external: true, keywords: 'whatsapp channel updates official' },
     { label: 'Open @hundredmilesociety on Instagram', group: 'External', href: 'https://www.instagram.com/hundredmilesociety/', external: true, keywords: 'instagram ig' },
@@ -789,21 +803,34 @@
   }
 
   /* ------------------------------------------------------------------------
-     11. Blog Article: Reading Progress Bar (transform: scaleX GPU-only)
+     11. Reading / Scroll Progress Bar on Every Page (transform: scaleX GPU)
      ------------------------------------------------------------------------ */
   const readProgressBar = document.getElementById('readProgressBar');
-  const articleEl = document.querySelector('main article');
+  const articleEl = document.querySelector('main > article');
 
-  if (readProgressBar && articleEl) {
+  if (readProgressBar) {
     let pTick = false;
     const updateProgress = () => {
       pTick = false;
-      const rect = articleEl.getBoundingClientRect();
-      const total = Math.max(articleEl.offsetHeight - window.innerHeight * 0.65, 1);
-      const passed = Math.max(0, Math.min(total, -rect.top));
-      readProgressBar.style.transform = `scaleX(${(passed / total).toFixed(4)})`;
+      let ratio = 0;
+      if (articleEl) {
+        const rect = articleEl.getBoundingClientRect();
+        const total = Math.max(articleEl.offsetHeight - window.innerHeight * 0.65, 1);
+        const passed = Math.max(0, Math.min(total, -rect.top));
+        ratio = passed / total;
+      } else {
+        const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+        ratio = Math.max(0, Math.min(1, (window.scrollY || window.pageYOffset) / scrollable));
+      }
+      readProgressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     };
     window.addEventListener('scroll', () => {
+      if (!pTick) {
+        pTick = true;
+        window.requestAnimationFrame(updateProgress);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', () => {
       if (!pTick) {
         pTick = true;
         window.requestAnimationFrame(updateProgress);
@@ -866,3 +893,16 @@
     }
   }
 })();
+
+/* Scroll progress bar — robust iOS/desktop */
+(function(){var bar=document.getElementById('readProgressBar');if(!bar)return;
+function update(){var doc=document.scrollingElement||document.documentElement;
+var max=doc.scrollHeight-window.innerHeight;
+var y=window.scrollY||doc.scrollTop||0;
+var p=max>0?y/max:0;p=Math.min(1,Math.max(0,p));
+bar.style.width=(p*100)+'%';}
+var ticking=false;
+function onScroll(){if(!ticking){ticking=true;requestAnimationFrame(function(){update();ticking=false;});}}
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('resize',onScroll);window.addEventListener('orientationchange',onScroll);
+update();setTimeout(update,300);setTimeout(update,1000);})();

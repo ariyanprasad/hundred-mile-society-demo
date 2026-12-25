@@ -89,9 +89,67 @@ body::after {
   }
 
   .site-header.is-scrolled .site-nav a {
-    padding: 0 10px;
-    font-size: 0.86rem;
+    padding: 0 8px;
+    font-size: 0.82rem;
   }
+}
+
+/* Multi-page 8-item nav sizing + active link state */
+.site-header--solid {
+  background: rgba(10, 11, 10, 0.96);
+  border-bottom-color: var(--border-dark);
+}
+
+.site-nav {
+  gap: 2px;
+}
+
+.site-nav a {
+  padding: 0 9px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.site-nav a.is-current,
+.mobile-nav a.is-current {
+  color: var(--lime);
+  border-color: var(--lime);
+  background: rgba(200, 245, 66, 0.08);
+}
+
+.header-actions {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-cta {
+  white-space: nowrap;
+  padding-inline: 16px;
+}
+
+@media (min-width: 960px) and (max-width: 1119px) {
+  .site-nav { display: none; }
+  .header-cta { display: none; }
+  .sound-label { display: none; }
+  .menu-toggle { display: inline-flex; }
+  .mobile-drawer { display: flex; }
+  .mobile-drawer[hidden] { display: none; }
+}
+
+@media (min-width: 1120px) {
+  .site-nav { display: flex; }
+  .header-cta { display: inline-flex; }
+  .sound-label { display: inline; }
+  .menu-toggle,
+  .mobile-drawer { display: none !important; }
+}
+
+@media (min-width: 1120px) and (max-width: 1279px) {
+  .cmdk-kbd { display: none !important; }
+  .cmdk-trigger { padding: 0; width: 40px; min-width: 40px; }
+  .sound-toggle { padding: 0 10px; }
+  .header-cta { padding-inline: 14px; font-size: 0.82rem; }
+  .site-nav a { padding: 0 7px; font-size: 0.82rem; }
 }
 
 /* Subtle header nav spacing so Zinda + Cmd+K + Run beat + Join fit cleanly */
@@ -1211,8 +1269,8 @@ body::after {
 }
 
 /* Scroll progress — same green line as blog articles */
-.read-progress{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(200,245,66,.15);z-index:9999;pointer-events:none}
-.read-progress-bar{height:100%;background:#C8F542;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.read-progress{position:fixed;top:0;left:0;right:0;height:5px;background:rgba(200,245,66,.18);z-index:100000;pointer-events:none}
+.read-progress-bar{height:100%;width:0;background:#C8F542;box-shadow:0 0 8px rgba(200,245,66,.8)}
 
 /* ==========================================================================
    Update 3 — Real Info from hundredmilesociety.com
@@ -1702,7 +1760,304 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .exp-card,
   .pace-group-card,
-  .cal-nav-btn {
+  .cal-nav-btn,
+  .explore-card {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   Update 4 — Multi-Page Architecture Shared Styles
+   Subpage heroes · Breadcrumbs · Home Explore Grid · Events RSVP · Pace wrap
+   ========================================================================== */
+.subpage-main {
+  padding-top: var(--header-h);
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-muted-light);
+  margin-bottom: 18px;
+}
+
+.breadcrumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: rgba(244, 241, 234, 0.82);
+  transition: color 0.18s ease;
+}
+
+.breadcrumbs a:hover {
+  color: var(--lime);
+}
+
+.breadcrumbs-sep {
+  opacity: 0.45;
+}
+
+.page-hero {
+  background: var(--bg-dark);
+  padding-block: clamp(48px, 6.5vw, 84px) clamp(36px, 4.5vw, 52px);
+  border-bottom: 1px solid var(--border-dark);
+}
+
+.page-hero-inner {
+  max-width: 820px;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.8rem, 7vw, 5.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--bg-cream);
+  margin-bottom: 16px;
+}
+
+.page-lead {
+  font-size: clamp(1.02rem, 1.45vw, 1.18rem);
+  line-height: 1.6;
+  color: var(--ink-muted-light);
+  max-width: 60ch;
+}
+
+.page-jump-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.page-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-dark-strong);
+  background: rgba(25, 28, 23, 0.72);
+  color: var(--bg-cream);
+  font-size: 0.84rem;
+  font-weight: 600;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.page-jump-pill:hover {
+  border-color: var(--lime);
+  color: var(--lime);
+  background: rgba(200, 245, 66, 0.08);
+}
+
+/* Home Explore Directory Grid (short hub linking to all subpages) */
+.explore-grid {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .explore-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .explore-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.explore-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-surface);
+  transition: transform 0.22s var(--ease-out), border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .explore-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--lime);
+  }
+}
+
+.explore-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lime);
+}
+
+.explore-card h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.75rem;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--bg-cream);
+}
+
+.explore-card p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink-muted-light);
+}
+
+.explore-arrow {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--lime);
+}
+
+/* Standalone Pace Calculator wrapper on /pace/ */
+.pace-section-top .pace-shell {
+  margin-top: 0;
+  background: var(--bg-surface);
+  border-color: rgba(200, 245, 66, 0.24);
+}
+
+/* Events page RSVP + .ics card */
+.rsvp-grid {
+  display: grid;
+  gap: 28px;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .rsvp-grid {
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 48px;
+  }
+}
+
+.rsvp-card {
+  padding: clamp(24px, 4vw, 36px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-dark);
+  background: var(--bg-surface);
+}
+
+.rsvp-card .ics-box {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* Surface divider between consecutive same-tone sections */
+.section--divider-cream {
+  border-top: 1px solid var(--border-light);
+}
+
+.section--divider-dark {
+  border-top: 1px solid var(--border-dark);
+}
+
+/* Home compact Join CTA band */
+.home-join-card {
+  display: grid;
+  gap: 24px;
+  padding: clamp(28px, 4.5vw, 48px);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid rgba(200, 245, 66, 0.34);
+}
+
+@media (min-width: 900px) {
+  .home-join-card {
+    grid-template-columns: 1.25fr 0.75fr;
+    align-items: center;
+    gap: 40px;
+  }
+}
+
+.home-join-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: stretch;
+}
+
+@media (min-width: 900px) {
+  .home-join-actions {
+    align-items: flex-end;
+  }
+}
+
+.home-join-actions .btn {
+  justify-content: center;
+}
+
+.footer-zinda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--lime);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.footer-zinda:hover {
+  text-decoration: underline;
+}
+
+/* Extra utility so mobile drawer shows Zinda cleanly */
+.mobile-drawer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Mobile header sizing for Cmd+K + Run beat + Menu toggle */
+@media (max-width: 420px) {
+  .header-inner {
+    gap: 10px;
+  }
+  .wordmark-main {
+    font-size: 1.32rem;
+  }
+  .cmdk-trigger {
+    padding: 0;
+    width: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .sound-toggle {
+    padding: 0;
+    width: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Keep Zinda link subtle inside Hero actions or Trust Strip */
+.channels-list--wrap {
+  flex-wrap: wrap;
+}
+
+.stories-grid--4 {
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+}
+
+/* Mobile-first safety */
+html,body{overflow-x:clip;max-width:100%}
+img,video{max-width:100%}
+@media (max-width:640px){.btn,a,button{min-height:44px}body{font-size:16px}}
